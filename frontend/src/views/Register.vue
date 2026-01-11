@@ -43,35 +43,74 @@
             placeholder="请选择角色"
             style="width: 100%"
           >
-            <el-option label="儿童用户" value="CHILD" />
-            <el-option label="家长" value="PARENT" />
-            <el-option label="推荐者" value="RECOMMENDER" />
+            <el-option
+              label="儿童用户"
+              value="CHILD"
+            />
+            <el-option
+              label="家长"
+              value="PARENT"
+            />
+            <el-option
+              label="推荐者"
+              value="RECOMMENDER"
+            />
           </el-select>
         </el-form-item>
         
-        <el-form-item prop="ageRange" v-if="registerForm.role === 'CHILD'">
+        <el-form-item
+          v-if="registerForm.role === 'CHILD'"
+          prop="ageRange"
+        >
           <el-select
             v-model="registerForm.ageRange"
             placeholder="请选择年龄段"
             style="width: 100%"
           >
-            <el-option label="3-5岁" value="3-5" />
-            <el-option label="6-8岁" value="6-8" />
-            <el-option label="9-12岁" value="9-12" />
-            <el-option label="13-15岁" value="13-15" />
+            <el-option
+              label="3-5岁"
+              value="3-5"
+            />
+            <el-option
+              label="6-8岁"
+              value="6-8"
+            />
+            <el-option
+              label="9-12岁"
+              value="9-12"
+            />
+            <el-option
+              label="13-15岁"
+              value="13-15"
+            />
           </el-select>
         </el-form-item>
         
-        <el-form-item prop="ageRange" v-else-if="registerForm.role === 'PARENT'">
+        <el-form-item
+          v-else-if="registerForm.role === 'PARENT'"
+          prop="ageRange"
+        >
           <el-select
             v-model="registerForm.ageRange"
             placeholder="请选择年龄段"
             style="width: 100%"
           >
-            <el-option label="25-30岁" value="25-30" />
-            <el-option label="30-40岁" value="30-40" />
-            <el-option label="35-45岁" value="35-45" />
-            <el-option label="40-50岁" value="40-50" />
+            <el-option
+              label="25-30岁"
+              value="25-30"
+            />
+            <el-option
+              label="30-40岁"
+              value="30-40"
+            />
+            <el-option
+              label="35-45岁"
+              value="35-45"
+            />
+            <el-option
+              label="40-50岁"
+              value="40-50"
+            />
           </el-select>
         </el-form-item>
         
@@ -108,7 +147,12 @@
         
         <div class="register-footer">
           <span>已有账号？</span>
-          <router-link to="/login" class="login-link">立即登录</router-link>
+          <router-link
+            to="/login"
+            class="login-link"
+          >
+            立即登录
+          </router-link>
         </div>
       </el-form>
     </div>

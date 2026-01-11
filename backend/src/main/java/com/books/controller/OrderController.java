@@ -134,4 +134,10 @@ public class OrderController {
         String exportUrl = orderService.exportOrders(startDate, endDate, status);
         return Result.success("订单导出成功", exportUrl);
     }
+
+    @GetMapping("/by-user")
+    public Result<java.util.List<Order>> getOrdersByUserId(@RequestParam Long userId) {
+        java.util.List<Order> orders = orderService.getOrdersByUserId(userId);
+        return Result.success(orders);
+    }
 }

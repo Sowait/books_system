@@ -3,7 +3,10 @@
     <div class="page-header">
       <h1>图书管理</h1>
       <div class="header-actions">
-        <el-button type="primary" @click="showCreateDialog = true">
+        <el-button
+          type="primary"
+          @click="showCreateDialog = true"
+        >
           <el-icon><Plus /></el-icon>
           添加图书
         </el-button>
@@ -24,34 +27,71 @@
 
     <div class="book-table">
       <el-table
-        :data="books"
         v-loading="loading"
+        :data="books"
         stripe
         style="width: 100%"
       >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="title" label="书名" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="author" label="作者" min-width="120" />
-        <el-table-column prop="publisher" label="出版社" min-width="150" />
-        <el-table-column prop="price" label="价格" width="100">
+        <el-table-column
+          prop="id"
+          label="ID"
+          width="80"
+        />
+        <el-table-column
+          prop="title"
+          label="书名"
+          min-width="200"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="author"
+          label="作者"
+          min-width="120"
+        />
+        <el-table-column
+          prop="publisher"
+          label="出版社"
+          min-width="150"
+        />
+        <el-table-column
+          prop="price"
+          label="价格"
+          width="100"
+        >
           <template #default="{ row }">
             ¥{{ row.price }}
           </template>
         </el-table-column>
-        <el-table-column prop="ageRange" label="年龄段" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column
+          prop="ageRange"
+          label="年龄段"
+          width="100"
+        />
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="100"
+        >
           <template #default="{ row }">
             <el-tag :type="getStatusTagType(row.status)">
               {{ getStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="180">
+        <el-table-column
+          prop="createdAt"
+          label="创建时间"
+          width="180"
+        >
           <template #default="{ row }">
             {{ formatDate(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column
+          label="操作"
+          width="250"
+          fixed="right"
+        >
           <template #default="{ row }">
             <el-button
               type="primary"
@@ -112,39 +152,99 @@
         :rules="bookRules"
         label-width="100px"
       >
-        <el-form-item label="书名" prop="title">
+        <el-form-item
+          label="书名"
+          prop="title"
+        >
           <el-input v-model="bookForm.title" />
         </el-form-item>
-        <el-form-item label="副标题" prop="subtitle">
+        <el-form-item
+          label="副标题"
+          prop="subtitle"
+        >
           <el-input v-model="bookForm.subtitle" />
         </el-form-item>
-        <el-form-item label="作者" prop="author">
+        <el-form-item
+          label="作者"
+          prop="author"
+        >
           <el-input v-model="bookForm.author" />
         </el-form-item>
-        <el-form-item label="出版社" prop="publisher">
+        <el-form-item
+          label="出版社"
+          prop="publisher"
+        >
           <el-input v-model="bookForm.publisher" />
         </el-form-item>
-        <el-form-item label="价格" prop="price">
-          <el-input-number v-model="bookForm.price" :precision="2" :min="0" style="width: 100%" />
+        <el-form-item
+          label="价格"
+          prop="price"
+        >
+          <el-input-number
+            v-model="bookForm.price"
+            :precision="2"
+            :min="0"
+            style="width: 100%"
+          />
         </el-form-item>
-        <el-form-item label="页数" prop="pageCount">
-          <el-input-number v-model="bookForm.pageCount" :min="1" style="width: 100%" />
+        <el-form-item
+          label="页数"
+          prop="pageCount"
+        >
+          <el-input-number
+            v-model="bookForm.pageCount"
+            :min="1"
+            style="width: 100%"
+          />
         </el-form-item>
-        <el-form-item label="年龄段" prop="ageRange">
-          <el-select v-model="bookForm.ageRange" style="width: 100%">
-            <el-option label="3-5岁" value="3-5" />
-            <el-option label="6-8岁" value="6-8" />
-            <el-option label="9-12岁" value="9-12" />
-            <el-option label="13-15岁" value="13-15" />
+        <el-form-item
+          label="年龄段"
+          prop="ageRange"
+        >
+          <el-select
+            v-model="bookForm.ageRange"
+            style="width: 100%"
+          >
+            <el-option
+              label="3-5岁"
+              value="3-5"
+            />
+            <el-option
+              label="6-8岁"
+              value="6-8"
+            />
+            <el-option
+              label="9-12岁"
+              value="9-12"
+            />
+            <el-option
+              label="13-15岁"
+              value="13-15"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="语言" prop="language">
-          <el-input v-model="bookForm.language" placeholder="如：中文、英文" />
+        <el-form-item
+          label="语言"
+          prop="language"
+        >
+          <el-input
+            v-model="bookForm.language"
+            placeholder="如：中文、英文"
+          />
         </el-form-item>
-        <el-form-item label="封面图片" prop="coverImage">
-          <el-input v-model="bookForm.coverImage" placeholder="图片URL" />
+        <el-form-item
+          label="封面图片"
+          prop="coverImage"
+        >
+          <el-input
+            v-model="bookForm.coverImage"
+            placeholder="图片URL"
+          />
         </el-form-item>
-        <el-form-item label="图书描述" prop="description">
+        <el-form-item
+          label="图书描述"
+          prop="description"
+        >
           <el-input
             v-model="bookForm.description"
             type="textarea"
@@ -157,7 +257,11 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="showCreateDialog = false">取消</el-button>
-          <el-button type="primary" @click="handleSaveBook" :loading="saveLoading">
+          <el-button
+            type="primary"
+            :loading="saveLoading"
+            @click="handleSaveBook"
+          >
             保存
           </el-button>
         </span>

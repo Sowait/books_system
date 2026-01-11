@@ -4,8 +4,12 @@
       <div class="page-header">
         <h1>创建推荐书单</h1>
         <el-breadcrumb separator="/">
-          <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-          <el-breadcrumb-item :to="{ path: '/recommendation' }">推荐书单</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/' }">
+            首页
+          </el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/recommendation' }">
+            推荐书单
+          </el-breadcrumb-item>
           <el-breadcrumb-item>创建推荐</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
@@ -13,15 +17,18 @@
       <div class="create-form-container">
         <el-form
           ref="recommendFormRef"
+          v-loading="loading"
           :model="recommendForm"
           :rules="recommendRules"
           label-width="100px"
-          v-loading="loading"
         >
           <!-- 基本信息 -->
           <div class="form-section">
             <h3>基本信息</h3>
-            <el-form-item label="书单标题" prop="title">
+            <el-form-item
+              label="书单标题"
+              prop="title"
+            >
               <el-input
                 v-model="recommendForm.title"
                 placeholder="请输入书单标题"
@@ -30,7 +37,10 @@
               />
             </el-form-item>
 
-            <el-form-item label="书单描述" prop="description">
+            <el-form-item
+              label="书单描述"
+              prop="description"
+            >
               <el-input
                 v-model="recommendForm.description"
                 type="textarea"
@@ -41,17 +51,29 @@
               />
             </el-form-item>
 
-            <el-form-item label="封面图片" prop="coverImage">
+            <el-form-item
+              label="封面图片"
+              prop="coverImage"
+            >
               <el-input
                 v-model="recommendForm.coverImage"
                 placeholder="请输入封面图片URL"
               />
-              <div class="image-preview" v-if="recommendForm.coverImage">
-                <img :src="recommendForm.coverImage" alt="封面预览" />
+              <div
+                v-if="recommendForm.coverImage"
+                class="image-preview"
+              >
+                <img
+                  :src="recommendForm.coverImage"
+                  alt="封面预览"
+                >
               </div>
             </el-form-item>
 
-            <el-form-item label="推荐理由" prop="reason">
+            <el-form-item
+              label="推荐理由"
+              prop="reason"
+            >
               <el-input
                 v-model="recommendForm.reason"
                 type="textarea"
@@ -62,7 +84,10 @@
               />
             </el-form-item>
 
-            <el-form-item label="标签" prop="tags">
+            <el-form-item
+              label="标签"
+              prop="tags"
+            >
               <el-select
                 v-model="recommendForm.tags"
                 multiple
@@ -105,20 +130,45 @@
                   clearable
                   style="width: 150px; margin-left: 10px;"
                 >
-                  <el-option label="全部分类" value="" />
-                  <el-option label="文学艺术" value="1" />
-                  <el-option label="科普百科" value="2" />
-                  <el-option label="教育学习" value="3" />
-                  <el-option label="生活益智" value="4" />
-                  <el-option label="绘本漫画" value="5" />
+                  <el-option
+                    label="全部分类"
+                    value=""
+                  />
+                  <el-option
+                    label="文学艺术"
+                    value="1"
+                  />
+                  <el-option
+                    label="科普百科"
+                    value="2"
+                  />
+                  <el-option
+                    label="教育学习"
+                    value="3"
+                  />
+                  <el-option
+                    label="生活益智"
+                    value="4"
+                  />
+                  <el-option
+                    label="绘本漫画"
+                    value="5"
+                  />
                 </el-select>
                 
-                <el-button type="primary" @click="searchBooks" style="margin-left: 10px;">
+                <el-button
+                  type="primary"
+                  style="margin-left: 10px;"
+                  @click="searchBooks"
+                >
                   搜索
                 </el-button>
               </div>
 
-              <div class="book-search-results" v-loading="booksLoading">
+              <div
+                v-loading="booksLoading"
+                class="book-search-results"
+              >
                 <div class="available-books">
                   <h4>可选图书</h4>
                   <div class="book-list">
@@ -129,7 +179,11 @@
                       :class="{ 'selected': isBookSelected(book.id) }"
                       @click="toggleBookSelection(book)"
                     >
-                      <img :src="book.coverImage || '/default-book.jpg'" :alt="book.title" class="book-cover" />
+                      <img
+                        :src="book.coverImage || '/default-book.jpg'"
+                        :alt="book.title"
+                        class="book-cover"
+                      >
                       <div class="book-info">
                         <h5>{{ book.title }}</h5>
                         <p>{{ book.author }}</p>
@@ -148,7 +202,10 @@
                     </div>
                   </div>
                   
-                  <div v-if="!booksLoading && availableBooks.length === 0" class="empty-books">
+                  <div
+                    v-if="!booksLoading && availableBooks.length === 0"
+                    class="empty-books"
+                  >
                     <el-empty description="暂无图书" />
                   </div>
                 </div>
@@ -157,7 +214,10 @@
           </div>
 
           <!-- 已选图书 -->
-          <div class="form-section" v-if="selectedBooks.length > 0">
+          <div
+            v-if="selectedBooks.length > 0"
+            class="form-section"
+          >
             <h3>已选图书 ({{ selectedBooks.length }})</h3>
             <div class="selected-books">
               <div 
@@ -165,20 +225,40 @@
                 :key="book.id"
                 class="selected-book-item"
               >
-                <div class="book-rank">{{ index + 1 }}</div>
-                <img :src="book.coverImage || '/default-book.jpg'" :alt="book.title" class="book-cover" />
+                <div class="book-rank">
+                  {{ index + 1 }}
+                </div>
+                <img
+                  :src="book.coverImage || '/default-book.jpg'"
+                  :alt="book.title"
+                  class="book-cover"
+                >
                 <div class="book-info">
                   <h5>{{ book.title }}</h5>
                   <p>{{ book.author }}</p>
                 </div>
                 <div class="book-actions">
-                  <el-button type="text" size="small" @click="moveBookUp(index)" :disabled="index === 0">
+                  <el-button
+                    type="text"
+                    size="small"
+                    :disabled="index === 0"
+                    @click="moveBookUp(index)"
+                  >
                     <el-icon><ArrowUp /></el-icon>
                   </el-button>
-                  <el-button type="text" size="small" @click="moveBookDown(index)" :disabled="index === selectedBooks.length - 1">
+                  <el-button
+                    type="text"
+                    size="small"
+                    :disabled="index === selectedBooks.length - 1"
+                    @click="moveBookDown(index)"
+                  >
                     <el-icon><ArrowDown /></el-icon>
                   </el-button>
-                  <el-button type="danger" size="small" @click="removeBook(index)">
+                  <el-button
+                    type="danger"
+                    size="small"
+                    @click="removeBook(index)"
+                  >
                     移除
                   </el-button>
                 </div>
@@ -188,15 +268,18 @@
 
           <!-- 提交按钮 -->
           <div class="form-actions">
-            <el-button size="large" @click="$router.push('/recommendation')">
+            <el-button
+              size="large"
+              @click="$router.push('/recommendation')"
+            >
               取消
             </el-button>
             <el-button
               type="primary"
               size="large"
-              @click="handleSubmit"
               :loading="submitLoading"
               :disabled="selectedBooks.length === 0"
+              @click="handleSubmit"
             >
               创建书单
             </el-button>

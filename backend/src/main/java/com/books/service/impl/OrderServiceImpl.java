@@ -372,4 +372,19 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
             default: return "未知状态";
         }
     }
+
+    @Override
+    public List<Order> getOrdersByUserId(Long userId) {
+        QueryWrapper<Order> wrapper = new QueryWrapper<>();
+        wrapper.eq("user_id", userId);
+        wrapper.orderByDesc("created_at");
+        List<Order> orders = list(wrapper);
+        
+        // 填充订单扩展字段和订单项
+        if (orders != null && !orders.isEmpty()) {
+            orders.forEach(this::setOrderExtendedFields);
+        }
+        
+        return orders;
+    }
 }

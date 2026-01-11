@@ -3,15 +3,25 @@
     <div class="page-container">
       <div class="personal-header">
         <div class="user-avatar">
-          <img :src="userStore.userInfo.avatar || '/default-avatar.jpg'" :alt="userStore.userInfo.username" />
+          <img
+            :src="userStore.userInfo.avatar || '/default-avatar.jpg'"
+            :alt="userStore.userInfo.username"
+          >
         </div>
         <div class="user-info">
           <h2>{{ userStore.userInfo.username }}</h2>
-          <p class="user-role">{{ getRoleText(userStore.userInfo.role) }}</p>
-          <p class="user-email">{{ userStore.userInfo.email }}</p>
+          <p class="user-role">
+            {{ getRoleText(userStore.userInfo.role) }}
+          </p>
+          <p class="user-email">
+            {{ userStore.userInfo.email }}
+          </p>
         </div>
         <div class="user-actions">
-          <el-button type="primary" @click="showEditDialog = true">
+          <el-button
+            type="primary"
+            @click="showEditDialog = true"
+          >
             <el-icon><Edit /></el-icon>
             编辑资料
           </el-button>
@@ -21,11 +31,13 @@
           </el-button>
         </div>
       </div>
-      <div class="personal-content" v-if="userStore.isAdmin">
+      <div
+        v-if="userStore.isAdmin"
+        class="personal-content"
+      >
         <div class="profile-section">
           <div class="section-header">
             <h3>个人信息</h3>
-        
           </div>
           <div class="info-item">
             <label>用户名：</label>
@@ -50,7 +62,10 @@
         </div>
       </div>
       
-      <div class="personal-content" v-else>
+      <div
+        v-else
+        class="personal-content"
+      >
         <!-- 普通用户只显示个人信息 -->
         <div class="profile-section">
           <div class="info-item">
@@ -69,7 +84,10 @@
             <label>角色：</label>
             <span>{{ getRoleText(userStore.userInfo.role) }}</span>
           </div>
-          <div class="info-item" v-if="userStore.userInfo.ageRange">
+          <div
+            v-if="userStore.userInfo.ageRange"
+            class="info-item"
+          >
             <label>年龄段：</label>
             <span>{{ userStore.userInfo.ageRange }}</span>
           </div>
@@ -94,21 +112,43 @@
         :rules="editRules"
         label-width="80px"
       >
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="editForm.email" placeholder="请输入邮箱" />
+        <el-form-item
+          label="邮箱"
+          prop="email"
+        >
+          <el-input
+            v-model="editForm.email"
+            placeholder="请输入邮箱"
+          />
         </el-form-item>
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="editForm.phone" placeholder="请输入手机号" />
+        <el-form-item
+          label="手机号"
+          prop="phone"
+        >
+          <el-input
+            v-model="editForm.phone"
+            placeholder="请输入手机号"
+          />
         </el-form-item>
-        <el-form-item label="头像" prop="avatar">
-          <el-input v-model="editForm.avatar" placeholder="请输入头像URL" />
+        <el-form-item
+          label="头像"
+          prop="avatar"
+        >
+          <el-input
+            v-model="editForm.avatar"
+            placeholder="请输入头像URL"
+          />
         </el-form-item>
       </el-form>
       
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="showEditDialog = false">取消</el-button>
-          <el-button type="primary" @click="handleUpdateProfile" :loading="updateLoading">
+          <el-button
+            type="primary"
+            :loading="updateLoading"
+            @click="handleUpdateProfile"
+          >
             保存
           </el-button>
         </span>

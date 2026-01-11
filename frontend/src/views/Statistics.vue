@@ -4,7 +4,9 @@
       <div class="page-header">
         <h1>数据统计</h1>
         <el-breadcrumb separator="/">
-          <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/' }">
+            首页
+          </el-breadcrumb-item>
           <el-breadcrumb-item>数据统计</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
@@ -25,8 +27,12 @@
             />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" @click="loadStatistics">刷新数据</el-button>
-        
+            <el-button
+              type="primary"
+              @click="loadStatistics"
+            >
+              刷新数据
+            </el-button>
           </el-form-item>
         </el-form>
       </div>
@@ -37,40 +43,66 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-card class="overview-card">
-              <el-statistic title="用户总数" :value="overview.totalUsers" />
+              <el-statistic
+                title="用户总数"
+                :value="overview.totalUsers"
+              />
             </el-card>
           </el-col>
           <el-col :span="6">
             <el-card class="overview-card">
-              <el-statistic title="图书总数" :value="overview.totalBooks" />
+              <el-statistic
+                title="图书总数"
+                :value="overview.totalBooks"
+              />
             </el-card>
           </el-col>
           <el-col :span="6">
             <el-card class="overview-card">
-              <el-statistic title="订单总数" :value="overview.totalOrders" />
+              <el-statistic
+                title="订单总数"
+                :value="overview.totalOrders"
+              />
             </el-card>
           </el-col>
           <el-col :span="6">
             <el-card class="overview-card">
-              <el-statistic title="评论总数" :value="overview.totalComments" />
+              <el-statistic
+                title="评论总数"
+                :value="overview.totalComments"
+              />
             </el-card>
           </el-col>
         </el-row>
         
-        <el-row :gutter="20" style="margin-top: 20px;">
+        <el-row
+          :gutter="20"
+          style="margin-top: 20px;"
+        >
           <el-col :span="8">
             <el-card class="overview-card">
-              <el-statistic title="今日新增用户" :value="overview.todayNewUsers" />
+              <el-statistic
+                title="今日新增用户"
+                :value="overview.todayNewUsers"
+              />
             </el-card>
           </el-col>
           <el-col :span="8">
             <el-card class="overview-card">
-              <el-statistic title="今日订单数" :value="overview.todayOrders" />
+              <el-statistic
+                title="今日订单数"
+                :value="overview.todayOrders"
+              />
             </el-card>
           </el-col>
           <el-col :span="8">
             <el-card class="overview-card">
-              <el-statistic title="今日销售额" :value="overview.todaySales" precision="2" prefix="¥" />
+              <el-statistic
+                title="今日销售额"
+                :value="overview.todaySales"
+                precision="2"
+                prefix="¥"
+              />
             </el-card>
           </el-col>
         </el-row>
@@ -87,7 +119,10 @@
                   <span>销售趋势</span>
                 </div>
               </template>
-              <div ref="salesChartRef" class="chart-container"></div>
+              <div
+                ref="salesChartRef"
+                class="chart-container"
+              />
             </el-card>
           </el-col>
           
@@ -99,12 +134,18 @@
                   <span>用户增长</span>
                 </div>
               </template>
-              <div ref="userGrowthChartRef" class="chart-container"></div>
+              <div
+                ref="userGrowthChartRef"
+                class="chart-container"
+              />
             </el-card>
           </el-col>
         </el-row>
 
-        <el-row :gutter="20" style="margin-top: 20px;">
+        <el-row
+          :gutter="20"
+          style="margin-top: 20px;"
+        >
           <!-- 图书分类分布 -->
           <el-col :span="12">
             <el-card class="chart-card">
@@ -113,7 +154,10 @@
                   <span>图书分类分布</span>
                 </div>
               </template>
-              <div ref="categoryChartRef" class="chart-container"></div>
+              <div
+                ref="categoryChartRef"
+                class="chart-container"
+              />
             </el-card>
           </el-col>
           
@@ -125,12 +169,18 @@
                   <span>用户角色分布</span>
                 </div>
               </template>
-              <div ref="roleChartRef" class="chart-container"></div>
+              <div
+                ref="roleChartRef"
+                class="chart-container"
+              />
             </el-card>
           </el-col>
         </el-row>
 
-        <el-row :gutter="20" style="margin-top: 20px;">
+        <el-row
+          :gutter="20"
+          style="margin-top: 20px;"
+        >
           <!-- 阅读时间分布 -->
           <el-col :span="12">
             <el-card class="chart-card">
@@ -139,7 +189,10 @@
                   <span>阅读时间分布</span>
                 </div>
               </template>
-              <div ref="readingTimeChartRef" class="chart-container"></div>
+              <div
+                ref="readingTimeChartRef"
+                class="chart-container"
+              />
             </el-card>
           </el-col>
           
@@ -151,7 +204,10 @@
                   <span>用户年龄分布</span>
                 </div>
               </template>
-              <div ref="ageChartRef" class="chart-container"></div>
+              <div
+                ref="ageChartRef"
+                class="chart-container"
+              />
             </el-card>
           </el-col>
         </el-row>
@@ -160,26 +216,65 @@
       <!-- 详细统计表格 -->
       <div class="tables-section">
         <el-tabs v-model="activeTableTab">
-          <el-tab-pane label="热门图书" name="popular-books">
-            <el-table :data="popularBooks" style="width: 100%">
-              <el-table-column prop="title" label="图书标题" />
-              <el-table-column prop="viewCount" label="浏览次数" />
-              <el-table-column prop="likeCount" label="点赞次数" />
+          <el-tab-pane
+            label="热门图书"
+            name="popular-books"
+          >
+            <el-table
+              :data="popularBooks"
+              style="width: 100%"
+            >
+              <el-table-column
+                prop="title"
+                label="图书标题"
+              />
+              <el-table-column
+                prop="viewCount"
+                label="浏览次数"
+              />
+              <el-table-column
+                prop="likeCount"
+                label="点赞次数"
+              />
             </el-table>
           </el-tab-pane>
           
-          <el-tab-pane label="活跃用户" name="active-users">
-            <el-table :data="activeUsers" style="width: 100%">
-              <el-table-column prop="username" label="用户名" />
-              <el-table-column prop="activityScore" label="活跃度评分" />
+          <el-tab-pane
+            label="活跃用户"
+            name="active-users"
+          >
+            <el-table
+              :data="activeUsers"
+              style="width: 100%"
+            >
+              <el-table-column
+                prop="username"
+                label="用户名"
+              />
+              <el-table-column
+                prop="activityScore"
+                label="活跃度评分"
+              />
             </el-table>
           </el-tab-pane>
           
-          <el-tab-pane label="家长子女统计" name="parent-child">
-            <el-descriptions :column="2" border>
-              <el-descriptions-item label="家长数量">{{ parentChildStats.parentCount }}</el-descriptions-item>
-              <el-descriptions-item label="子账户数量">{{ parentChildStats.childCount }}</el-descriptions-item>
-              <el-descriptions-item label="平均每个家长的子账户数">{{ parentChildStats.averageChildrenPerParent }}</el-descriptions-item>
+          <el-tab-pane
+            label="家长子女统计"
+            name="parent-child"
+          >
+            <el-descriptions
+              :column="2"
+              border
+            >
+              <el-descriptions-item label="家长数量">
+                {{ parentChildStats.parentCount }}
+              </el-descriptions-item>
+              <el-descriptions-item label="子账户数量">
+                {{ parentChildStats.childCount }}
+              </el-descriptions-item>
+              <el-descriptions-item label="平均每个家长的子账户数">
+                {{ parentChildStats.averageChildrenPerParent }}
+              </el-descriptions-item>
             </el-descriptions>
           </el-tab-pane>
         </el-tabs>

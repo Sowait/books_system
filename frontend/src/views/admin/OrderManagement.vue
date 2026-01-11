@@ -3,7 +3,10 @@
     <div class="page-header">
       <h2>订单管理</h2>
       <div class="header-actions">
-        <el-button type="primary" @click="exportOrders">
+        <el-button
+          type="primary"
+          @click="exportOrders"
+        >
           导出订单
         </el-button>
       </div>
@@ -11,7 +14,10 @@
 
     <!-- 搜索和筛选 -->
     <div class="search-section">
-      <el-form :model="searchForm" inline>
+      <el-form
+        :model="searchForm"
+        inline
+      >
         <el-form-item label="关键词">
           <el-input
             v-model="searchForm.keyword"
@@ -21,23 +27,61 @@
           />
         </el-form-item>
         <el-form-item label="订单状态">
-          <el-select v-model="searchForm.status" placeholder="全部" clearable style="width: 120px">
-            <el-option label="待支付" value="0" />
-            <el-option label="已支付" value="1" />
-            <el-option label="已发货" value="2" />
-            <el-option label="已完成" value="3" />
-            <el-option label="已取消" value="4" />
+          <el-select
+            v-model="searchForm.status"
+            placeholder="全部"
+            clearable
+            style="width: 120px"
+          >
+            <el-option
+              label="待支付"
+              value="0"
+            />
+            <el-option
+              label="已支付"
+              value="1"
+            />
+            <el-option
+              label="已发货"
+              value="2"
+            />
+            <el-option
+              label="已完成"
+              value="3"
+            />
+            <el-option
+              label="已取消"
+              value="4"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="支付状态">
-          <el-select v-model="searchForm.paymentStatus" placeholder="全部" clearable style="width: 120px">
-            <el-option label="未支付" value="0" />
-            <el-option label="已支付" value="1" />
+          <el-select
+            v-model="searchForm.paymentStatus"
+            placeholder="全部"
+            clearable
+            style="width: 120px"
+          >
+            <el-option
+              label="未支付"
+              value="0"
+            />
+            <el-option
+              label="已支付"
+              value="1"
+            />
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="loadOrders">搜索</el-button>
-          <el-button @click="resetSearch">重置</el-button>
+          <el-button
+            type="primary"
+            @click="loadOrders"
+          >
+            搜索
+          </el-button>
+          <el-button @click="resetSearch">
+            重置
+          </el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -50,37 +94,76 @@
         style="width: 100%"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="55" />
-        <el-table-column prop="orderNo" label="订单号" width="180" />
-        <el-table-column prop="receiverName" label="收货人" width="120" />
-        <el-table-column prop="receiverPhone" label="联系电话" width="130" />
-        <el-table-column prop="totalAmount" label="订单金额" width="100">
+        <el-table-column
+          type="selection"
+          width="55"
+        />
+        <el-table-column
+          prop="orderNo"
+          label="订单号"
+          width="180"
+        />
+        <el-table-column
+          prop="receiverName"
+          label="收货人"
+          width="120"
+        />
+        <el-table-column
+          prop="receiverPhone"
+          label="联系电话"
+          width="130"
+        />
+        <el-table-column
+          prop="totalAmount"
+          label="订单金额"
+          width="100"
+        >
           <template #default="{ row }">
             ¥{{ row.totalAmount }}
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="订单状态" width="100">
+        <el-table-column
+          prop="status"
+          label="订单状态"
+          width="100"
+        >
           <template #default="{ row }">
             <el-tag :type="getStatusType(row.status)">
               {{ getStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="paymentStatus" label="支付状态" width="100">
+        <el-table-column
+          prop="paymentStatus"
+          label="支付状态"
+          width="100"
+        >
           <template #default="{ row }">
             <el-tag :type="getPaymentStatusType(row.paymentStatus)">
               {{ getPaymentStatusText(row.paymentStatus) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="160">
+        <el-table-column
+          prop="createdAt"
+          label="创建时间"
+          width="160"
+        >
           <template #default="{ row }">
             {{ formatDateTime(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column
+          label="操作"
+          width="200"
+          fixed="right"
+        >
           <template #default="{ row }">
-            <el-button type="text" size="small" @click="viewOrder(row)">
+            <el-button
+              type="text"
+              size="small"
+              @click="viewOrder(row)"
+            >
               查看
             </el-button>
             <el-button
@@ -127,9 +210,16 @@
     </div>
 
     <!-- 批量操作 -->
-    <div class="batch-actions" v-if="selectedOrders.length > 0">
+    <div
+      v-if="selectedOrders.length > 0"
+      class="batch-actions"
+    >
       <span>已选择 {{ selectedOrders.length }} 个订单</span>
-      <el-button type="danger" size="small" @click="batchCancel">
+      <el-button
+        type="danger"
+        size="small"
+        @click="batchCancel"
+      >
         批量取消
       </el-button>
     </div>
@@ -140,9 +230,17 @@
       title="订单详情"
       width="800px"
     >
-      <div v-if="currentOrder" class="order-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="订单号">{{ currentOrder.orderNo }}</el-descriptions-item>
+      <div
+        v-if="currentOrder"
+        class="order-detail"
+      >
+        <el-descriptions
+          :column="2"
+          border
+        >
+          <el-descriptions-item label="订单号">
+            {{ currentOrder.orderNo }}
+          </el-descriptions-item>
           <el-descriptions-item label="订单状态">
             <el-tag :type="getStatusType(currentOrder.status)">
               {{ getStatusText(currentOrder.status) }}
@@ -153,26 +251,69 @@
               {{ getPaymentStatusText(currentOrder.paymentStatus) }}
             </el-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="支付方式">{{ currentOrder.paymentMethod || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="订单金额">¥{{ currentOrder.totalAmount }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ formatDateTime(currentOrder.createdAt) }}</el-descriptions-item>
-          <el-descriptions-item label="收货人">{{ currentOrder.receiverName }}</el-descriptions-item>
-          <el-descriptions-item label="联系电话">{{ currentOrder.receiverPhone }}</el-descriptions-item>
-          <el-descriptions-item label="收货地址" :span="2">{{ currentOrder.receiverAddress }}</el-descriptions-item>
+          <el-descriptions-item label="支付方式">
+            {{ currentOrder.paymentMethod || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="订单金额">
+            ¥{{ currentOrder.totalAmount }}
+          </el-descriptions-item>
+          <el-descriptions-item label="创建时间">
+            {{ formatDateTime(currentOrder.createdAt) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="收货人">
+            {{ currentOrder.receiverName }}
+          </el-descriptions-item>
+          <el-descriptions-item label="联系电话">
+            {{ currentOrder.receiverPhone }}
+          </el-descriptions-item>
+          <el-descriptions-item
+            label="收货地址"
+            :span="2"
+          >
+            {{ currentOrder.receiverAddress }}
+          </el-descriptions-item>
         </el-descriptions>
 
         <!-- 订单商品列表 -->
-        <div class="order-items" v-if="currentOrder.orderItems">
+        <div
+          v-if="currentOrder.orderItems"
+          class="order-items"
+        >
           <h4>商品列表</h4>
-          <el-table :data="currentOrder.orderItems" style="width: 100%">
-            <el-table-column prop="bookTitle" label="商品名称" />
-            <el-table-column prop="bookAuthor" label="作者" width="120" />
-            <el-table-column prop="price" label="单价" width="100">
-              <template #default="{ row }">¥{{ row.price }}</template>
+          <el-table
+            :data="currentOrder.orderItems"
+            style="width: 100%"
+          >
+            <el-table-column
+              prop="bookTitle"
+              label="商品名称"
+            />
+            <el-table-column
+              prop="bookAuthor"
+              label="作者"
+              width="120"
+            />
+            <el-table-column
+              prop="price"
+              label="单价"
+              width="100"
+            >
+              <template #default="{ row }">
+                ¥{{ row.price }}
+              </template>
             </el-table-column>
-            <el-table-column prop="quantity" label="数量" width="80" />
-            <el-table-column label="小计" width="100">
-              <template #default="{ row }">¥{{ (row.price * row.quantity).toFixed(2) }}</template>
+            <el-table-column
+              prop="quantity"
+              label="数量"
+              width="80"
+            />
+            <el-table-column
+              label="小计"
+              width="100"
+            >
+              <template #default="{ row }">
+                ¥{{ (row.price * row.quantity).toFixed(2) }}
+              </template>
             </el-table-column>
           </el-table>
         </div>

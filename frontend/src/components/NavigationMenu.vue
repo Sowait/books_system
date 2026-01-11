@@ -2,17 +2,29 @@
   <div class="navigation-menu">
     <div class="menu-header">
       <h2>少儿图书推荐系统</h2>
-      <div class="user-info" v-if="userStore.isLoggedIn">
-        <el-avatar :size="32" :src="userStore.userInfo.avatar" />
+      <div
+        v-if="userStore.isLoggedIn"
+        class="user-info"
+      >
+        <el-avatar
+          :size="32"
+          :src="userStore.userInfo.avatar"
+        />
         <span class="username">{{ userStore.userInfo.username }}</span>
-        <el-tag :type="getRoleTagType(userStore.userInfo.role)" size="small">
+        <el-tag
+          :type="getRoleTagType(userStore.userInfo.role)"
+          size="small"
+        >
           {{ getRoleText(userStore.userInfo.role) }}
         </el-tag>
       </div>
     </div>
 
     <!-- 调试信息 -->
-    <div v-if="userStore.isLoggedIn" style="padding: 10px; background: #f0f0f0; margin: 10px; border-radius: 4px; font-size: 12px;">
+    <div
+      v-if="userStore.isLoggedIn"
+      style="padding: 10px; background: #f0f0f0; margin: 10px; border-radius: 4px; font-size: 12px;"
+    >
       <div>Token: {{ userStore.token ? 'exists' : 'missing' }}</div>
       <div>User Role: {{ userStore.userRole }}</div>
       <div>Is Admin: {{ userStore.isAdmin }}</div>
@@ -67,7 +79,7 @@
           <span>图书管理</span>
         </el-menu-item>
         
-        <el-menu-item @click="navigateTo('/admin/recommendations')" >
+        <el-menu-item @click="navigateTo('/admin/recommendations')">
           <el-icon><Collection /></el-icon>
           <span>书单管理</span>
         </el-menu-item>
@@ -125,8 +137,8 @@
 
           <!-- 推荐者专用 -->
           <el-menu-item 
-            @click="navigateTo('/recommendation/create')" 
-            v-if="userStore.isRecommender"
+            v-if="userStore.isRecommender" 
+            @click="navigateTo('/recommendation/create')"
           >
             <el-icon><EditPen /></el-icon>
             <span>创建推荐</span>
@@ -134,8 +146,8 @@
 
           <!-- 家长专用 -->
           <el-menu-item 
-            @click="navigateTo('/parent')" 
-            v-if="userStore.isParent"
+            v-if="userStore.isParent" 
+            @click="navigateTo('/parent')"
           >
             <el-icon><UserFilled /></el-icon>
             <span>家长管理</span>
@@ -144,12 +156,18 @@
       </template>
 
       <!-- 未登录时的登录菜单 -->
-      <el-menu-item @click="navigateTo('/login')" v-if="!userStore.isLoggedIn">
+      <el-menu-item
+        v-if="!userStore.isLoggedIn"
+        @click="navigateTo('/login')"
+      >
         <el-icon><Key /></el-icon>
         <span>登录</span>
       </el-menu-item>
 
-      <el-menu-item @click="navigateTo('/register')" v-if="!userStore.isLoggedIn">
+      <el-menu-item
+        v-if="!userStore.isLoggedIn"
+        @click="navigateTo('/register')"
+      >
         <el-icon><Plus /></el-icon>
         <span>注册</span>
       </el-menu-item>

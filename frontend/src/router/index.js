@@ -55,6 +55,24 @@ const routes = [
     meta: { requiresAuth: true, roles: ['PARENT'] }
   },
   {
+    path: '/child/favorites',
+    name: 'ChildFavorite',
+    component: () => import('@/views/ChildFavorite.vue'),
+    meta: { requiresAuth: true, roles: ['PARENT'] }
+  },
+  {
+    path: '/child/comments',
+    name: 'ChildComments',
+    component: () => import('@/views/ChildComments.vue'),
+    meta: { requiresAuth: true, roles: ['PARENT'] }
+  },
+  {
+    path: '/child/orders',
+    name: 'ChildOrders',
+    component: () => import('@/views/ChildOrders.vue'),
+    meta: { requiresAuth: true, roles: ['PARENT'] }
+  },
+  {
     path: '/recommendation',
     name: 'RecommendationList',
     component: () => import('@/views/RecommendationList.vue')

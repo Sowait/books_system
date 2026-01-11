@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -26,6 +27,9 @@ public class RecommendationList {
     @TableField("creator_id")
     private Long creatorId;
 
+    @TableField("reason")
+    private String reason;
+
     @TableField(exist = false) // 不映射到数据库字段
     private String creatorName;
 
@@ -43,5 +47,8 @@ public class RecommendationList {
 
     @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updatedAt;
+
+     @TableField(exist = false)
+    private List<Long> bookIds;
 
 }

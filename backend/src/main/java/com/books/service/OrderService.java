@@ -68,4 +68,9 @@ public interface OrderService extends IService<Order> {
      * 导出订单
      */
     String exportOrders(String startDate, String endDate, String status);
+    
+    /**
+     * 根据用户ID获取订单列表
+     */
+    List<Order> getOrdersByUserId(Long userId);
 }

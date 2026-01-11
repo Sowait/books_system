@@ -3,15 +3,18 @@
     <div class="comment-header">
       <h3>用户评论 ({{ total }})</h3>
       <el-button 
-        type="primary" 
+        v-if="userStore.isLoggedIn" 
+        type="primary"
         @click="showCommentDialog = true"
-        v-if="userStore.isLoggedIn"
       >
         发表评论
       </el-button>
     </div>
 
-    <div class="comment-stats" v-if="stats.averageRating">
+    <div
+      v-if="stats.averageRating"
+      class="comment-stats"
+    >
       <div class="average-rating">
         <span class="rating-score">{{ stats.averageRating.toFixed(1) }}</span>
         <el-rate
@@ -31,7 +34,10 @@
         class="comment-item"
       >
         <div class="comment-avatar">
-          <el-avatar :size="40" :src="comment.userAvatar">
+          <el-avatar
+            :size="40"
+            :src="comment.userAvatar"
+          >
             {{ comment.username?.charAt(0) }}
           </el-avatar>
         </div>
@@ -45,7 +51,9 @@
               size="small"
             />
           </div>
-          <div class="comment-text">{{ comment.content }}</div>
+          <div class="comment-text">
+            {{ comment.content }}
+          </div>
           <div class="comment-actions">
             <el-button 
               type="text" 
@@ -56,17 +64,17 @@
               {{ comment.likeCount || 0 }}
             </el-button>
             <el-button 
-              type="text" 
+              v-if="canEdit(comment)" 
+              type="text"
               size="small"
-              v-if="canEdit(comment)"
               @click="editComment(comment)"
             >
               编辑
             </el-button>
             <el-button 
-              type="text" 
+              v-if="canDelete(comment)" 
+              type="text"
               size="small"
-              v-if="canDelete(comment)"
               @click="deleteComment(comment)"
             >
               删除
@@ -76,7 +84,10 @@
       </div>
     </div>
 
-    <div class="pagination" v-if="total > 0">
+    <div
+      v-if="total > 0"
+      class="pagination"
+    >
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"
@@ -94,11 +105,21 @@
       :title="editingComment ? '编辑评论' : '发表评论'"
       width="500px"
     >
-      <el-form :model="commentForm" :rules="commentRules" ref="commentFormRef">
-        <el-form-item label="评分" prop="rating">
+      <el-form
+        ref="commentFormRef"
+        :model="commentForm"
+        :rules="commentRules"
+      >
+        <el-form-item
+          label="评分"
+          prop="rating"
+        >
           <el-rate v-model="commentForm.rating" />
         </el-form-item>
-        <el-form-item label="评论内容" prop="content">
+        <el-form-item
+          label="评论内容"
+          prop="content"
+        >
           <el-input
             v-model="commentForm.content"
             type="textarea"
@@ -108,8 +129,15 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showCommentDialog = false">取消</el-button>
-        <el-button type="primary" @click="submitComment">提交</el-button>
+        <el-button @click="showCommentDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          @click="submitComment"
+        >
+          提交
+        </el-button>
       </template>
     </el-dialog>
   </div>

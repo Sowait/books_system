@@ -1,5 +1,5 @@
 # 使用Java 11作为基础镜像
-FROM openjdk:11-jre-slim
+FROM eclipse-temurin:11-jre
 
 WORKDIR /app
 

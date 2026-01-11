@@ -34,6 +34,15 @@ public class UserController {
         return null;
     }
 
+    private String getRoleFromToken(HttpServletRequest request) {
+        String token = request.getHeader("Authorization");
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+            return jwtUtil.getRoleFromToken(token);
+        }
+        return null;
+    }
+
     @PostMapping("/register")
     public Result<String> register(@Valid @RequestBody User user) {
         boolean success = userService.register(user);
@@ -48,6 +57,9 @@ public class UserController {
     public Result<String> login(@RequestBody User loginUser) {
         String token = userService.login(loginUser.getUsername(), loginUser.getPassword());
         if (token != null) {
+            if(token.equals("A")){
+                return Result.error("账号已被禁用,请联系管理员或监护人");
+            }
             return Result.success("登录成功", token);
         } else {
             return Result.error("用户名或密码错误");
@@ -68,6 +80,34 @@ public class UserController {
         } else {
             return Result.error("用户不存在");
         }
+    }
+
+    @GetMapping("/{id}")
+    public Result<User> getById(@PathVariable Long id) {
+        User user = userService.getById(id);
+        if (user != null) {
+            // 清除密码信息
+            user.setPassword(null);
+            return Result.success(user);
+        } else {
+            return Result.error("用户不存在");
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public Result<String> deleteUser(@PathVariable Long id, HttpServletRequest request) {
+        String role = getRoleFromToken(request);
+        if (role == null) {
+            return Result.error(401, "未登录或token无效");
+        }
+        if (!"ADMIN".equals(role)) {
+            return Result.error(403, "权限不足");
+        }
+        boolean success = userService.deleteUser(id);
+        if (success) {
+            return Result.success("用户删除成功", null);
+        }
+        return Result.error("用户删除失败");
     }
 
     @PutMapping("/update")

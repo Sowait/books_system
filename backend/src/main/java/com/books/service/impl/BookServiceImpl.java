@@ -4,15 +4,22 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.books.entity.Book;
+import com.books.entity.UserBehavior;
 import com.books.mapper.BookMapper;
+import com.books.mapper.UserBehaviorMapper;
 import com.books.service.BookService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class BookServiceImpl extends ServiceImpl<BookMapper, Book> implements BookService {
+
+    @Autowired
+    private UserBehaviorMapper userBehaviorMapper;
 
     @Override
     public Page<Book> getBookPage(Page<Book> page, String keyword, Long categoryId, String ageRange, String sortBy, Integer status) {
@@ -149,5 +156,34 @@ public class BookServiceImpl extends ServiceImpl<BookMapper, Book> implements Bo
         book.setRatingCount(10);
         book.setCategoryName("文学艺术"); // 暂时设置默认值
         book.setCreatorName("管理员"); // 暂时设置默认值
+    }
+
+    @Override
+    public List<Book> getBooksByUserBehavior(Long userId, String behaviorType) {
+        QueryWrapper<UserBehavior> behaviorWrapper = new QueryWrapper<>();
+        behaviorWrapper.eq("user_id", userId)
+                      .eq("behavior_type", behaviorType);
+        List<UserBehavior> behaviors = userBehaviorMapper.selectList(behaviorWrapper);
+        
+        if (behaviors.isEmpty()) {
+            return new ArrayList<>();
+        }
+        
+        // 获取图书ID列表
+        List<Long> bookIds = behaviors.stream()
+                .map(UserBehavior::getBookId)
+                .distinct()
+                .collect(java.util.stream.Collectors.toList());
+        
+        // 查询图书信息
+        QueryWrapper<Book> bookWrapper = new QueryWrapper<>();
+        bookWrapper.in("id", bookIds);
+        bookWrapper.eq("status", 1); // 只返回已发布的图书
+        List<Book> books = list(bookWrapper);
+        
+        // 设置扩展字段
+        books.forEach(this::setBookExtendedFields);
+        
+        return books;
     }
 }

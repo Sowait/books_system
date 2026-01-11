@@ -16,6 +16,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -189,5 +190,25 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
         stats.put("ratingDistribution", baseMapper.getRatingDistribution());
         
         return stats;
+    }
+
+    @Override
+    public List<Comment> getCommentsByUserId(Long userId) {
+        QueryWrapper<Comment> wrapper = new QueryWrapper<>();
+        wrapper.eq("user_id", userId);
+        wrapper.orderByDesc("created_at");
+        List<Comment> comments = list(wrapper);
+        
+        // 设置图书信息
+        comments.forEach(comment -> {
+            Book book = bookService.getById(comment.getBookId());
+            if (book != null) {
+                comment.setBookTitle(book.getTitle());
+                comment.setBookCover(book.getCoverImage());
+                comment.setBookAuthor(book.getAuthor());
+            }
+        });
+        
+        return comments;
     }
 }

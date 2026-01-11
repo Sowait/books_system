@@ -158,4 +158,13 @@ public class BookController {
             return Result.error("图书删除失败");
         }
     }
+
+    @GetMapping("/user-behavior")
+    public Result<java.util.List<Book>> getBooksByUserBehavior(
+            @RequestParam Long userId,
+            @RequestParam String behaviorType) {
+        java.util.List<Book> books = bookService.getBooksByUserBehavior(userId, behaviorType);
+        return Result.success(books);
+    }
 }
+

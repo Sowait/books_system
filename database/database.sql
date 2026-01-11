@@ -12,7 +12,7 @@ CREATE DATABASE IF NOT EXISTS books_system DEFAULT CHARACTER SET utf8mb4 COLLATE
 
 USE books_system;
 
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- 1. 用户表 (users)
 CREATE TABLE users (
@@ -180,6 +180,7 @@ CREATE TABLE recommendation_lists (
     title VARCHAR(255) NOT NULL COMMENT '书单标题',
     description TEXT COMMENT '书单描述',
     cover_image VARCHAR(500) COMMENT '封面图片',
+      reason VARCHAR(500) COMMENT '推荐理由',
     creator_id BIGINT NOT NULL COMMENT '创建者ID',
     view_count INT DEFAULT 0 COMMENT '浏览次数',
     like_count INT DEFAULT 0 COMMENT '点赞数',

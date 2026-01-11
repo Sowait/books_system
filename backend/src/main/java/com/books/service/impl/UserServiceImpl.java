@@ -3,7 +3,10 @@ package com.books.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.books.entity.Comment;
+import com.books.entity.Order;
 import com.books.entity.User;
+import com.books.entity.UserBehavior;
 import com.books.mapper.UserMapper;
 import com.books.service.UserService;
 import com.books.utils.JwtUtil;
@@ -22,6 +25,15 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Autowired
     private JwtUtil jwtUtil;
+    
+    @Autowired
+    private com.books.mapper.UserBehaviorMapper userBehaviorMapper;
+    
+    @Autowired
+    private com.books.mapper.CommentMapper commentMapper;
+    
+    @Autowired
+    private com.books.mapper.OrderMapper orderMapper;
     
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -66,7 +78,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         
         if (user.getStatus() != 1) {
-            return null;
+            return "A";
         }
         
         return jwtUtil.generateToken(user.getUsername(), user.getId(), user.getRole());
@@ -97,6 +109,19 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setId(userId);
         user.setStatus(status);
         return updateById(user);
+    }
+
+    @Override
+    public boolean deleteUser(Long userId) {
+        try {
+            User user = getById(userId);
+            if (user == null) {
+                return false;
+            }
+            return removeById(userId);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
@@ -206,11 +231,24 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         stats.put("status", child.getStatus());
         stats.put("createdAt", child.getCreatedAt());
         
-        // 这里可以添加更多统计信息，如：
-        // - 阅读时长统计
-        // - 收藏图书数量
-        // - 评论数量
-        // - 最近阅读记录等
+        // 查询收藏图书数量
+        QueryWrapper<UserBehavior> collectWrapper = new QueryWrapper<>();
+        collectWrapper.eq("user_id", childId)
+                     .eq("behavior_type", "COLLECT");
+        Long collectCount = userBehaviorMapper.selectCount(collectWrapper);
+        stats.put("favoriteCount", collectCount != null ? collectCount.intValue() : 0);
+        
+        // 查询评论数量
+        QueryWrapper<Comment> commentWrapper = new QueryWrapper<>();
+        commentWrapper.eq("user_id", childId);
+        Long commentCount = commentMapper.selectCount(commentWrapper);
+        stats.put("commentCount", commentCount != null ? commentCount.intValue() : 0);
+        
+        // 查询订单数量
+        QueryWrapper<Order> orderWrapper = new QueryWrapper<>();
+        orderWrapper.eq("user_id", childId);
+        Long orderCount = orderMapper.selectCount(orderWrapper);
+        stats.put("orderCount", orderCount != null ? orderCount.intValue() : 0);
         
         return stats;
     }

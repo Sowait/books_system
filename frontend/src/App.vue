@@ -9,7 +9,10 @@
     <template v-else>
       <div class="app-layout">
         <NavigationMenu v-if="!['Login', 'Register'].includes($route.name)" />
-        <div class="main-content" :class="{ 'full-width': ['Login', 'Register'].includes($route.name) }">
+        <div
+          class="main-content"
+          :class="{ 'full-width': ['Login', 'Register'].includes($route.name) }"
+        >
           <router-view />
         </div>
       </div>

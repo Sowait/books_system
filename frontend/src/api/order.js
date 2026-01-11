@@ -106,3 +106,11 @@ export function exportOrders(startDate, endDate, status) {
     params: { startDate, endDate, status }
   })
 }
+// 根据用户ID获取订单列表
+export function getOrdersByUserId(userId) {
+  return request({
+    url: '/order/by-user',
+    method: 'get',
+    params: { userId }
+  })
+}

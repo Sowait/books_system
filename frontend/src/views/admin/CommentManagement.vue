@@ -20,34 +20,76 @@
 
     <div class="comment-table">
       <el-table
-        :data="comments"
         v-loading="loading"
+        :data="comments"
         stripe
         style="width: 100%"
       >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="bookTitle" label="图书" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="username" label="用户" min-width="120" />
-        <el-table-column prop="content" label="评论内容" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="rating" label="评分" width="120">
+        <el-table-column
+          prop="id"
+          label="ID"
+          width="80"
+        />
+        <el-table-column
+          prop="bookTitle"
+          label="图书"
+          min-width="150"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="username"
+          label="用户"
+          min-width="120"
+        />
+        <el-table-column
+          prop="content"
+          label="评论内容"
+          min-width="200"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="rating"
+          label="评分"
+          width="120"
+        >
           <template #default="{ row }">
-            <el-rate :model-value="row.rating" disabled size="small" />
+            <el-rate
+              :model-value="row.rating"
+              disabled
+              size="small"
+            />
           </template>
         </el-table-column>
-        <el-table-column prop="likeCount" label="点赞数" width="80" />
-        <el-table-column prop="status" label="状态" width="80">
+        <el-table-column
+          prop="likeCount"
+          label="点赞数"
+          width="80"
+        />
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="80"
+        >
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">
               {{ row.status === 1 ? '正常' : '隐藏' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="评论时间" width="180">
+        <el-table-column
+          prop="createdAt"
+          label="评论时间"
+          width="180"
+        >
           <template #default="{ row }">
             {{ formatDate(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column
+          label="操作"
+          width="150"
+          fixed="right"
+        >
           <template #default="{ row }">
             <el-button
               :type="row.status === 1 ? 'warning' : 'success'"

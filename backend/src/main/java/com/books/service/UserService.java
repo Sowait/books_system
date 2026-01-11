@@ -33,6 +33,8 @@ public interface UserService extends IService<User> {
      * 更新用户状态
      */
     boolean updateUserStatus(Long userId, Integer status);
+
+    boolean deleteUser(Long userId);
     
     /**
      * 检查用户名是否存在

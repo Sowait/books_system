@@ -5,15 +5,27 @@
         <h1>少儿图书推荐系统</h1>
         <p>为孩子们精选优质图书，培养阅读兴趣，开启智慧之旅</p>
         <div class="hero-buttons">
-          <el-button type="primary" size="large" @click="goToBooks">
+          <el-button
+            type="primary"
+            size="large"
+            @click="goToBooks"
+          >
             <el-icon><Reading /></el-icon>
             浏览图书
           </el-button>
-          <el-button size="large" @click="goToLogin" v-if="!userStore.isLoggedIn">
+          <el-button
+            v-if="!userStore.isLoggedIn"
+            size="large"
+            @click="goToLogin"
+          >
             <el-icon><User /></el-icon>
             立即登录
           </el-button>
-          <el-button size="large" @click="goToPersonal" v-else>
+          <el-button
+            v-else
+            size="large"
+            @click="goToPersonal"
+          >
             <el-icon><User /></el-icon>
             个人中心
           </el-button>
@@ -23,11 +35,15 @@
 
     <div class="features-section">
       <div class="page-container">
-        <h2 class="section-title">系统特色</h2>
+        <h2 class="section-title">
+          系统特色
+        </h2>
         <div class="features-grid">
           <div class="feature-card">
             <div class="feature-icon">
-              <el-icon size="48"><Star /></el-icon>
+              <el-icon size="48">
+                <Star />
+              </el-icon>
             </div>
             <h3>智能推荐</h3>
             <p>基于用户行为和年龄段的个性化图书推荐</p>
@@ -35,7 +51,9 @@
           
           <div class="feature-card">
             <div class="feature-icon">
-              <el-icon size="48"><User /></el-icon>
+              <el-icon size="48">
+                <User />
+              </el-icon>
             </div>
             <h3>安全可靠</h3>
             <p>专业审核的图书内容，家长放心选择</p>
@@ -43,7 +61,9 @@
           
           <div class="feature-card">
             <div class="feature-icon">
-              <el-icon size="48"><ChatDotRound /></el-icon>
+              <el-icon size="48">
+                <ChatDotRound />
+              </el-icon>
             </div>
             <h3>互动交流</h3>
             <p>评论分享，与其他小读者一起成长</p>
@@ -51,7 +71,9 @@
           
           <div class="feature-card">
             <div class="feature-icon">
-              <el-icon size="48"><TrendCharts /></el-icon>
+              <el-icon size="48">
+                <TrendCharts />
+              </el-icon>
             </div>
             <h3>成长记录</h3>
             <p>记录阅读历程，见证孩子的成长轨迹</p>
@@ -64,20 +86,36 @@
       <div class="page-container">
         <div class="stats-grid">
           <div class="stat-item">
-            <div class="stat-number">1000+</div>
-            <div class="stat-label">精选图书</div>
+            <div class="stat-number">
+              1000+
+            </div>
+            <div class="stat-label">
+              精选图书
+            </div>
           </div>
           <div class="stat-item">
-            <div class="stat-number">50+</div>
-            <div class="stat-label">专业推荐者</div>
+            <div class="stat-number">
+              50+
+            </div>
+            <div class="stat-label">
+              专业推荐者
+            </div>
           </div>
           <div class="stat-item">
-            <div class="stat-number">10000+</div>
-            <div class="stat-label">活跃用户</div>
+            <div class="stat-number">
+              10000+
+            </div>
+            <div class="stat-label">
+              活跃用户
+            </div>
           </div>
           <div class="stat-item">
-            <div class="stat-number">4.8</div>
-            <div class="stat-label">用户评分</div>
+            <div class="stat-number">
+              4.8
+            </div>
+            <div class="stat-label">
+              用户评分
+            </div>
           </div>
         </div>
       </div>

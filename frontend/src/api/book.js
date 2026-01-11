@@ -79,3 +79,12 @@ export const deleteBook = (bookId) => {
     params: { bookId }
   })
 }
+
+// 根据用户行为获取图书列表
+export function getBooksByUserBehavior(userId, behaviorType) {
+  return request({
+    url: '/book/user-behavior',
+    method: 'get',
+    params: { userId, behaviorType }
+  })
+}

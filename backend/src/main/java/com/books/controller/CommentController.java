@@ -115,4 +115,11 @@ public class CommentController {
         Map<String, Object> stats = commentService.getCommentStats();
         return Result.success(stats);
     }
+
+    @GetMapping("/by-user")
+    public Result<java.util.List<Comment>> getCommentsByUserId(@RequestParam Long userId) {
+        java.util.List<Comment> comments = commentService.getCommentsByUserId(userId);
+        return Result.success(comments);
+    }
+
 }

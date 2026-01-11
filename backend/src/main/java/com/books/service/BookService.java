@@ -37,4 +37,9 @@ public interface BookService extends IService<Book> {
      * 更新图书状态
      */
     boolean updateBookStatus(Long bookId, Integer status);
+    
+    /**
+     * 根据用户行为获取图书
+     */
+    List<Book> getBooksByUserBehavior(Long userId, String behaviorType);
 }

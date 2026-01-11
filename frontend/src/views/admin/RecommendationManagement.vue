@@ -3,7 +3,10 @@
     <div class="page-header">
       <h1>书单管理</h1>
       <div class="header-actions">
-        <el-button type="primary" @click="handleCreate">
+        <el-button
+          type="primary"
+          @click="handleCreate"
+        >
           <el-icon><Plus /></el-icon>
           创建书单
         </el-button>
@@ -14,10 +17,22 @@
           clearable
           @change="loadRecommendations"
         >
-          <el-option label="全部" :value="null" />
-          <el-option label="上架" :value="1" />
-          <el-option label="下架" :value="0" />
-          <el-option label="已删除" :value="2" />
+          <el-option
+            label="全部"
+            :value="null"
+          />
+          <el-option
+            label="上架"
+            :value="1"
+          />
+          <el-option
+            label="下架"
+            :value="0"
+          />
+          <el-option
+            label="已删除"
+            :value="2"
+          />
         </el-select>
         <el-input
           v-model="searchKeyword"
@@ -36,29 +51,62 @@
 
     <div class="recommendation-table">
       <el-table
-        :data="recommendations"
         v-loading="loading"
+        :data="recommendations"
         stripe
         style="width: 100%"
       >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="title" label="书单标题" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="creatorName" label="创建者" min-width="120" />
-        <el-table-column prop="viewCount" label="浏览量" width="100" />
-        <el-table-column prop="likeCount" label="点赞数" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column
+          prop="id"
+          label="ID"
+          width="80"
+        />
+        <el-table-column
+          prop="title"
+          label="书单标题"
+          min-width="200"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="creatorName"
+          label="创建者"
+          min-width="120"
+        />
+        <el-table-column
+          prop="viewCount"
+          label="浏览量"
+          width="100"
+        />
+        <el-table-column
+          prop="likeCount"
+          label="点赞数"
+          width="100"
+        />
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="100"
+        >
           <template #default="{ row }">
             <el-tag :type="getStatusTagType(row.status)">
               {{ getStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="180">
+        <el-table-column
+          prop="createdAt"
+          label="创建时间"
+          width="180"
+        >
           <template #default="{ row }">
             {{ formatDate(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="280" fixed="right">
+        <el-table-column
+          label="操作"
+          width="280"
+          fixed="right"
+        >
           <template #default="{ row }">
             <el-button
               type="info"
@@ -107,8 +155,8 @@
 
     <!-- 创建/编辑书单对话框 -->
     <el-dialog
-      :title="dialogTitle"
       v-model="dialogVisible"
+      :title="dialogTitle"
       width="800px"
       @close="resetForm"
     >
@@ -118,10 +166,19 @@
         :rules="rules"
         label-width="100px"
       >
-        <el-form-item label="书单标题" prop="title">
-          <el-input v-model="form.title" placeholder="请输入书单标题" />
+        <el-form-item
+          label="书单标题"
+          prop="title"
+        >
+          <el-input
+            v-model="form.title"
+            placeholder="请输入书单标题"
+          />
         </el-form-item>
-        <el-form-item label="书单描述" prop="description">
+        <el-form-item
+          label="书单描述"
+          prop="description"
+        >
           <el-input
             v-model="form.description"
             type="textarea"
@@ -129,20 +186,37 @@
             placeholder="请输入书单描述"
           />
         </el-form-item>
-        <el-form-item label="封面图片" prop="coverImage">
-          <el-input v-model="form.coverImage" placeholder="请输入封面图片URL" />
+        <el-form-item
+          label="封面图片"
+          prop="coverImage"
+        >
+          <el-input
+            v-model="form.coverImage"
+            placeholder="请输入封面图片URL"
+          />
         </el-form-item>
-        <el-form-item label="状态" prop="status">
+        <el-form-item
+          label="状态"
+          prop="status"
+        >
           <el-radio-group v-model="form.status">
-            <el-radio :label="1">上架</el-radio>
-            <el-radio :label="0">下架</el-radio>
+            <el-radio :label="1">
+              上架
+            </el-radio>
+            <el-radio :label="0">
+              下架
+            </el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleSubmit" :loading="submitting">
+          <el-button
+            type="primary"
+            :loading="submitting"
+            @click="handleSubmit"
+          >
             {{ isEdit ? '更新' : '创建' }}
           </el-button>
         </span>

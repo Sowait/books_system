@@ -59,14 +59,18 @@ public class RecommendationController {
     public Result<String> createRecommendationList(
             @RequestBody RecommendationList list,
             HttpServletRequest request) {
-        Long currentUserId = getCurrentUserId(request);
-        list.setCreatorId(currentUserId);
-        
-        boolean success = recommendationService.createRecommendationList(list);
-        if (success) {
-            return Result.success("推荐书单创建成功");
-        } else {
-            return Result.error("创建失败");
+        try {
+            Long currentUserId = getCurrentUserId(request);
+            list.setCreatorId(currentUserId);
+
+            boolean success = recommendationService.createRecommendationList(list);
+            if (success) {
+                return Result.success("推荐书单创建成功");
+            } else {
+                return Result.error("创建失败");
+            }
+        } catch (Exception e) {
+            return Result.error("创建失败：" + e.getMessage());
         }
     }
 

@@ -4,13 +4,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.books.common.PageResult;
+import com.books.entity.RecommendationBook;
 import com.books.entity.RecommendationList;
 import com.books.mapper.BookMapper;
+import com.books.mapper.RecommendationBookMapper;
 import com.books.mapper.RecommendationListMapper;
 import com.books.service.RecommendationService;
 import com.books.service.UserBehaviorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
@@ -23,7 +26,11 @@ public class RecommendationServiceImpl extends ServiceImpl<RecommendationListMap
     @Autowired
     private BookMapper bookMapper;
 
+    @Autowired
+    private RecommendationBookMapper recommendationBookMapper;
+
     @Override
+    @Transactional
     public boolean createRecommendationList(RecommendationList list) {
         list.setCreatedAt(LocalDateTime.now());
         list.setUpdatedAt(LocalDateTime.now());
@@ -34,8 +41,33 @@ public class RecommendationServiceImpl extends ServiceImpl<RecommendationListMap
         if (list.getCreatorId() == null) {
             throw new IllegalArgumentException("创建者ID不能为空");
         }
+
+        boolean flag = save(list);
+        if (!CollectionUtils.isEmpty(list.getBookIds()) && flag) {
+            Long listId = list.getId();
+            if (listId == null) {
+                throw new RuntimeException("书单创建失败：未获取到书单ID");
+            }
+
+            LinkedHashSet<Long> uniqueBookIds = new LinkedHashSet<>(list.getBookIds());
+            int sortOrder = 1;
+            for (Long bookId : uniqueBookIds) {
+                if (bookId == null) {
+                    continue;
+                }
+                RecommendationBook recommendationBook = new RecommendationBook();
+                recommendationBook.setListId(listId);
+                recommendationBook.setBookId(bookId);
+                recommendationBook.setSortOrder(sortOrder++);
+                int inserted = recommendationBookMapper.insert(recommendationBook);
+                if (inserted != 1) {
+                    throw new RuntimeException("书单图书关联保存失败");
+                }
+            }
+        }
+
         
-        return save(list);
+        return flag;
     }
 
     @Override
@@ -299,10 +331,50 @@ public class RecommendationServiceImpl extends ServiceImpl<RecommendationListMap
     @Override
     public List<Map<String, Object>> getBooksInList(Long listId) {
         List<Map<String, Object>> books = new ArrayList<>();
-        
-        // 这里需要实现获取书单中图书的逻辑
-        // 可能需要查询关联表来获取图书信息
-        // 暂时返回空列表
+
+        QueryWrapper<RecommendationBook> wrapper = new QueryWrapper<>();
+        wrapper.eq("list_id", listId)
+                .orderByAsc("sort_order")
+                .orderByAsc("id");
+        List<RecommendationBook> relations = recommendationBookMapper.selectList(wrapper);
+        if (CollectionUtils.isEmpty(relations)) {
+            return books;
+        }
+
+        List<Long> bookIds = relations.stream()
+                .map(RecommendationBook::getBookId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        if (CollectionUtils.isEmpty(bookIds)) {
+            return books;
+        }
+
+        List<com.books.entity.Book> bookList = bookMapper.selectBatchIds(bookIds);
+        Map<Long, com.books.entity.Book> bookById = bookList.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toMap(com.books.entity.Book::getId, b -> b, (a, b) -> a));
+
+        for (RecommendationBook relation : relations) {
+            com.books.entity.Book book = bookById.get(relation.getBookId());
+            if (book == null) {
+                continue;
+            }
+            if (book.getStatus() != null && book.getStatus() != 1) {
+                continue;
+            }
+
+            Map<String, Object> bookInfo = new HashMap<>();
+            bookInfo.put("id", book.getId());
+            bookInfo.put("title", book.getTitle());
+            bookInfo.put("author", book.getAuthor());
+            bookInfo.put("coverImage", book.getCoverImage());
+            bookInfo.put("price", book.getPrice());
+            bookInfo.put("description", book.getDescription());
+            bookInfo.put("ageRange", book.getAgeRange());
+            bookInfo.put("sortOrder", relation.getSortOrder() != null ? relation.getSortOrder() : 0);
+            books.add(bookInfo);
+        }
+
         return books;
     }
 

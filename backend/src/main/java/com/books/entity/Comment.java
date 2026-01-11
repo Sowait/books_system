@@ -47,4 +47,10 @@ public class Comment {
     
     @TableField(exist = false)
     private String userAvatar;
+    
+    @TableField(exist = false)
+    private String bookCover;
+    
+    @TableField(exist = false)
+    private String bookAuthor;
 }

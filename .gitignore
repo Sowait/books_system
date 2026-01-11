@@ -6,3 +6,5 @@ frontend/node_modules/
 frontend/dist/
 .env
 .env.*
+scripts/.docker/
+.tmp_push_repo/

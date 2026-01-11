@@ -1,7 +1,10 @@
 <template>
   <div class="admin-layout">
     <el-container>
-      <el-aside width="250px" class="admin-sidebar">
+      <el-aside
+        width="250px"
+        class="admin-sidebar"
+      >
         <div class="admin-logo">
           <h2>管理后台</h2>
         </div>
@@ -45,7 +48,9 @@
         <el-header class="admin-header">
           <div class="header-left">
             <el-breadcrumb separator="/">
-              <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+              <el-breadcrumb-item :to="{ path: '/' }">
+                首页
+              </el-breadcrumb-item>
               <el-breadcrumb-item>管理后台</el-breadcrumb-item>
               <el-breadcrumb-item>{{ getCurrentPageTitle() }}</el-breadcrumb-item>
             </el-breadcrumb>
@@ -53,14 +58,24 @@
           <div class="header-right">
             <el-dropdown @command="handleCommand">
               <span class="user-info">
-                <el-avatar :size="32" :src="userStore.userInfo.avatar" />
+                <el-avatar
+                  :size="32"
+                  :src="userStore.userInfo.avatar"
+                />
                 <span class="username">{{ userStore.userInfo.username }}</span>
                 <el-icon><ArrowDown /></el-icon>
               </span>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-                  <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
+                  <el-dropdown-item command="profile">
+                    个人中心
+                  </el-dropdown-item>
+                  <el-dropdown-item
+                    command="logout"
+                    divided
+                  >
+                    退出登录
+                  </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>

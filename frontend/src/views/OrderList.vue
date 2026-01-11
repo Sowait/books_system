@@ -4,36 +4,75 @@
       <div class="page-header">
         <h1>我的订单</h1>
         <el-breadcrumb separator="/">
-          <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/' }">
+            首页
+          </el-breadcrumb-item>
           <el-breadcrumb-item>我的订单</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
 
       <!-- 订单状态筛选 -->
       <div class="status-tabs">
-        <el-tabs v-model="activeStatus" @tab-change="handleStatusChange">
-          <el-tab-pane label="全部" name="" />
-          <el-tab-pane label="待支付" name="0" />
-          <el-tab-pane label="已支付" name="1" />
-          <el-tab-pane label="已发货" name="2" />
-          <el-tab-pane label="已完成" name="3" />
-          <el-tab-pane label="已取消" name="4" />
+        <el-tabs
+          v-model="activeStatus"
+          @tab-change="handleStatusChange"
+        >
+          <el-tab-pane
+            label="全部"
+            name=""
+          />
+          <el-tab-pane
+            label="待支付"
+            name="0"
+          />
+          <el-tab-pane
+            label="已支付"
+            name="1"
+          />
+          <el-tab-pane
+            label="已发货"
+            name="2"
+          />
+          <el-tab-pane
+            label="已完成"
+            name="3"
+          />
+          <el-tab-pane
+            label="已取消"
+            name="4"
+          />
         </el-tabs>
       </div>
 
       <!-- 订单列表 -->
       <div class="order-content">
-        <div v-loading="loading" class="order-list">
-          <div v-if="orders.length === 0" class="empty-orders">
+        <div
+          v-loading="loading"
+          class="order-list"
+        >
+          <div
+            v-if="orders.length === 0"
+            class="empty-orders"
+          >
             <el-empty description="暂无订单">
-              <el-button type="primary" @click="$router.push('/books')">
+              <el-button
+                type="primary"
+                @click="$router.push('/books')"
+              >
                 去逛逛
               </el-button>
             </el-empty>
           </div>
 
-          <div v-else class="order-items">
-            <div v-for="order in orders" :key="order.id" class="order-card">
+          <div
+            v-else
+            class="order-items"
+          >
+            <div
+              v-for="order in orders"
+              :key="order.id"
+              class="order-card"
+            >
               <div class="order-header">
                 <div class="order-info">
                   <span class="order-no">订单号：{{ order.orderNo }}</span>
@@ -55,12 +94,21 @@
                     class="product-item"
                   >
                     <div class="product-image">
-                      <img :src="item.coverImage || '/default-book.jpg'" :alt="item.bookTitle" />
+                      <img
+                        :src="item.coverImage || '/default-book.jpg'"
+                        :alt="item.bookTitle"
+                      >
                     </div>
                     <div class="product-info">
-                      <h4 class="product-title">{{ item.bookTitle }}</h4>
-                      <p class="product-author">作者：{{ item.bookAuthor }}</p>
-                      <p class="product-price">¥{{ item.price }}</p>
+                      <h4 class="product-title">
+                        {{ item.bookTitle }}
+                      </h4>
+                      <p class="product-author">
+                        作者：{{ item.bookAuthor }}
+                      </p>
+                      <p class="product-price">
+                        ¥{{ item.price }}
+                      </p>
                     </div>
                     <div class="product-quantity">
                       × {{ item.quantity }}
@@ -70,11 +118,18 @@
 
                 <div class="order-summary">
                   <div class="order-items-summary">
-                    <div class="summary-item" v-for="(item, index) in order.orderItems.slice(0, 3)" :key="item.id">
+                    <div
+                      v-for="(item, index) in order.orderItems.slice(0, 3)"
+                      :key="item.id"
+                      class="summary-item"
+                    >
                       <span class="item-name">{{ item.bookTitle }}</span>
                       <span class="item-quantity">×{{ item.quantity }}</span>
                     </div>
-                    <div v-if="order.orderItems.length > 3" class="more-items">
+                    <div
+                      v-if="order.orderItems.length > 3"
+                      class="more-items"
+                    >
                       ...还有 {{ order.orderItems.length - 3 }} 件商品
                     </div>
                   </div>
@@ -86,7 +141,11 @@
 
               <div class="order-footer">
                 <div class="order-actions">
-                  <el-button type="text" size="small" @click="viewOrderDetail(order)">
+                  <el-button
+                    type="text"
+                    size="small"
+                    @click="viewOrderDetail(order)"
+                  >
                     查看详情
                   </el-button>
                   
@@ -133,7 +192,10 @@
         </div>
 
         <!-- 分页 -->
-        <div class="pagination" v-if="orders.length > 0">
+        <div
+          v-if="orders.length > 0"
+          class="pagination"
+        >
           <el-pagination
             v-model:current-page="pagination.current"
             v-model:page-size="pagination.size"
@@ -153,9 +215,17 @@
       title="订单详情"
       width="800px"
     >
-      <div v-if="currentOrder" class="order-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="订单号">{{ currentOrder.orderNo }}</el-descriptions-item>
+      <div
+        v-if="currentOrder"
+        class="order-detail"
+      >
+        <el-descriptions
+          :column="2"
+          border
+        >
+          <el-descriptions-item label="订单号">
+            {{ currentOrder.orderNo }}
+          </el-descriptions-item>
           <el-descriptions-item label="订单状态">
             <el-tag :type="getStatusType(currentOrder.status)">
               {{ getStatusText(currentOrder.status) }}
@@ -166,26 +236,69 @@
               {{ getPaymentStatusText(currentOrder.paymentStatus) }}
             </el-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="支付方式">{{ currentOrder.paymentMethod || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="订单金额">¥{{ currentOrder.totalAmount }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ formatDateTime(currentOrder.createdAt) }}</el-descriptions-item>
-          <el-descriptions-item label="收货人">{{ currentOrder.receiverName }}</el-descriptions-item>
-          <el-descriptions-item label="联系电话">{{ currentOrder.receiverPhone }}</el-descriptions-item>
-          <el-descriptions-item label="收货地址" :span="2">{{ currentOrder.receiverAddress }}</el-descriptions-item>
+          <el-descriptions-item label="支付方式">
+            {{ currentOrder.paymentMethod || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="订单金额">
+            ¥{{ currentOrder.totalAmount }}
+          </el-descriptions-item>
+          <el-descriptions-item label="创建时间">
+            {{ formatDateTime(currentOrder.createdAt) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="收货人">
+            {{ currentOrder.receiverName }}
+          </el-descriptions-item>
+          <el-descriptions-item label="联系电话">
+            {{ currentOrder.receiverPhone }}
+          </el-descriptions-item>
+          <el-descriptions-item
+            label="收货地址"
+            :span="2"
+          >
+            {{ currentOrder.receiverAddress }}
+          </el-descriptions-item>
         </el-descriptions>
 
         <!-- 订单商品列表 -->
-        <div class="order-items" v-if="currentOrder.orderItems">
+        <div
+          v-if="currentOrder.orderItems"
+          class="order-items"
+        >
           <h4>商品列表</h4>
-          <el-table :data="currentOrder.orderItems" style="width: 100%">
-            <el-table-column prop="bookTitle" label="商品名称" />
-            <el-table-column prop="bookAuthor" label="作者" width="120" />
-            <el-table-column prop="price" label="单价" width="100">
-              <template #default="{ row }">¥{{ row.price }}</template>
+          <el-table
+            :data="currentOrder.orderItems"
+            style="width: 100%"
+          >
+            <el-table-column
+              prop="bookTitle"
+              label="商品名称"
+            />
+            <el-table-column
+              prop="bookAuthor"
+              label="作者"
+              width="120"
+            />
+            <el-table-column
+              prop="price"
+              label="单价"
+              width="100"
+            >
+              <template #default="{ row }">
+                ¥{{ row.price }}
+              </template>
             </el-table-column>
-            <el-table-column prop="quantity" label="数量" width="80" />
-            <el-table-column label="小计" width="100">
-              <template #default="{ row }">¥{{ (row.price * row.quantity).toFixed(2) }}</template>
+            <el-table-column
+              prop="quantity"
+              label="数量"
+              width="80"
+            />
+            <el-table-column
+              label="小计"
+              width="100"
+            >
+              <template #default="{ row }">
+                ¥{{ (row.price * row.quantity).toFixed(2) }}
+              </template>
             </el-table-column>
           </el-table>
         </div>
@@ -199,7 +312,10 @@
       width="600px"
       :close-on-click-modal="false"
     >
-      <div v-if="currentPaymentOrder" class="payment-content">
+      <div
+        v-if="currentPaymentOrder"
+        class="payment-content"
+      >
         <div class="order-summary">
           <h3>订单信息</h3>
           <div class="order-info-item">
@@ -218,29 +334,49 @@
 
         <div class="payment-methods">
           <h3>支付方式</h3>
-          <el-radio-group v-model="selectedPaymentMethod" class="payment-radio-group">
-            <el-radio label="ALIPAY" class="payment-option">
-              <div class="payment-icon alipay-icon">支</div>
+          <el-radio-group
+            v-model="selectedPaymentMethod"
+            class="payment-radio-group"
+          >
+            <el-radio
+              label="ALIPAY"
+              class="payment-option"
+            >
+              <div class="payment-icon alipay-icon">
+                支
+              </div>
               <span>支付宝</span>
             </el-radio>
-            <el-radio label="WECHAT" class="payment-option">
-              <div class="payment-icon wechat-icon">微</div>
+            <el-radio
+              label="WECHAT"
+              class="payment-option"
+            >
+              <div class="payment-icon wechat-icon">
+                微
+              </div>
               <span>微信支付</span>
             </el-radio>
-            <el-radio label="BALANCE" class="payment-option">
-              <el-icon class="payment-icon"><Wallet /></el-icon>
+            <el-radio
+              label="BALANCE"
+              class="payment-option"
+            >
+              <el-icon class="payment-icon">
+                <Wallet />
+              </el-icon>
               <span>余额支付</span>
             </el-radio>
           </el-radio-group>
         </div>
 
         <div class="payment-actions">
-          <el-button @click="paymentDialogVisible = false">取消</el-button>
+          <el-button @click="paymentDialogVisible = false">
+            取消
+          </el-button>
           <el-button 
             type="primary" 
-            @click="confirmPayment"
             :loading="paymentLoading"
             size="large"
+            @click="confirmPayment"
           >
             确认支付 ¥{{ currentPaymentOrder.totalAmount }}
           </el-button>

@@ -36,11 +36,15 @@ export function updateUser(data) {
 }
 
 // ????????
-export function getUserPage(current, size, keyword) {
+export function getUserPage(paramsOrCurrent, size, keyword) {
+  const params =
+    paramsOrCurrent && typeof paramsOrCurrent === 'object'
+      ? paramsOrCurrent
+      : { current: paramsOrCurrent, size, keyword }
   return request({
     url: '/user/page',
     method: 'get',
-    params: { current, size, keyword }
+    params
   })
 }
 
@@ -50,6 +54,13 @@ export function updateUserStatus(userId, status) {
     url: '/user/status',
     method: 'put',
     params: { userId, status }
+  })
+}
+
+export function deleteUser(userId) {
+  return request({
+    url: `/user/${userId}`,
+    method: 'delete'
   })
 }
 
@@ -138,5 +149,12 @@ export function getChildReadingReport(childId, startDate, endDate) {
     url: `/user/child/${childId}/reading-report`,
     method: 'get',
     params: { childId, startDate, endDate }
+  })
+}
+// 根据ID获取用户信息
+export function getById(userId) {
+  return request({
+    url: `/user/${userId}`,
+    method: 'get'
   })
 }

@@ -20,36 +20,72 @@
 
     <div class="user-table">
       <el-table
-        :data="users"
         v-loading="loading"
+        :data="users"
         stripe
         style="width: 100%"
       >
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="username" label="用户名" min-width="120" />
-        <el-table-column prop="email" label="邮箱" min-width="180" />
-        <el-table-column prop="phone" label="手机号" min-width="120" />
-        <el-table-column prop="role" label="角色" width="100">
+        <el-table-column
+          prop="id"
+          label="ID"
+          width="80"
+        />
+        <el-table-column
+          prop="username"
+          label="用户名"
+          min-width="120"
+        />
+        <el-table-column
+          prop="email"
+          label="邮箱"
+          min-width="180"
+        />
+        <el-table-column
+          prop="phone"
+          label="手机号"
+          min-width="120"
+        />
+        <el-table-column
+          prop="role"
+          label="角色"
+          width="100"
+        >
           <template #default="{ row }">
             <el-tag :type="getRoleTagType(row.role)">
               {{ getRoleText(row.role) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="ageRange" label="年龄段" width="100" />
-        <el-table-column prop="status" label="状态" width="80">
+        <el-table-column
+          prop="ageRange"
+          label="年龄段"
+          width="100"
+        />
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="80"
+        >
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">
               {{ row.status === 1 ? '正常' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="注册时间" width="180">
+        <el-table-column
+          prop="createdAt"
+          label="注册时间"
+          width="180"
+        >
           <template #default="{ row }">
             {{ formatDate(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column
+          label="操作"
+          width="200"
+          fixed="right"
+        >
           <template #default="{ row }">
             <el-button
               type="primary"
@@ -102,32 +138,72 @@
         :rules="editRules"
         label-width="80px"
       >
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="editForm.username" disabled />
+        <el-form-item
+          label="用户名"
+          prop="username"
+        >
+          <el-input
+            v-model="editForm.username"
+            disabled
+          />
         </el-form-item>
-        <el-form-item label="邮箱" prop="email">
+        <el-form-item
+          label="邮箱"
+          prop="email"
+        >
           <el-input v-model="editForm.email" />
         </el-form-item>
-        <el-form-item label="手机号" prop="phone">
+        <el-form-item
+          label="手机号"
+          prop="phone"
+        >
           <el-input v-model="editForm.phone" />
         </el-form-item>
-        <el-form-item label="角色" prop="role">
-          <el-select v-model="editForm.role" style="width: 100%">
-            <el-option label="儿童用户" value="CHILD" />
-            <el-option label="家长" value="PARENT" />
-            <el-option label="推荐者" value="RECOMMENDER" />
-            <el-option label="管理员" value="ADMIN" />
+        <el-form-item
+          label="角色"
+          prop="role"
+        >
+          <el-select
+            v-model="editForm.role"
+            style="width: 100%"
+          >
+            <el-option
+              label="儿童用户"
+              value="CHILD"
+            />
+            <el-option
+              label="家长"
+              value="PARENT"
+            />
+            <el-option
+              label="推荐者"
+              value="RECOMMENDER"
+            />
+            <el-option
+              label="管理员"
+              value="ADMIN"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="年龄段" prop="ageRange">
-          <el-input v-model="editForm.ageRange" placeholder="如：3-5, 6-8" />
+        <el-form-item
+          label="年龄段"
+          prop="ageRange"
+        >
+          <el-input
+            v-model="editForm.ageRange"
+            placeholder="如：3-5, 6-8"
+          />
         </el-form-item>
       </el-form>
       
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="showEditDialog = false">取消</el-button>
-          <el-button type="primary" @click="handleUpdateUser" :loading="updateLoading">
+          <el-button
+            type="primary"
+            :loading="updateLoading"
+            @click="handleUpdateUser"
+          >
             保存
           </el-button>
         </span>
@@ -140,7 +216,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
-import { getUserPage, updateUser, updateUserStatus } from '@/api/user'
+import { getUserPage, updateUser, updateUserStatus, deleteUser } from '@/api/user'
 
 const loading = ref(false)
 const users = ref([])
@@ -283,10 +359,13 @@ const handleDeleteUser = async (user) => {
       }
     )
     
-    // 这里需要调用删除用户的API
-    // const response = await deleteUser(user.id)
-    
-    ElMessage.success('用户删除成功')
+    const response = await deleteUser(user.id)
+    if (response.code === 200) {
+      ElMessage.success('用户删除成功')
+      loadUsers()
+      return
+    }
+    ElMessage.error(response.message || '删除失败')
     loadUsers()
   } catch (error) {
     if (error !== 'cancel') {

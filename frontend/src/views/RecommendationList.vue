@@ -19,16 +19,34 @@
     </div>
 
     <div class="tabs-container">
-      <el-tabs v-model="activeTab" @tab-click="handleTabClick">
-        <el-tab-pane label="全部" name="all">
+      <el-tabs
+        v-model="activeTab"
+        @tab-click="handleTabClick"
+      >
+        <el-tab-pane
+          label="全部"
+          name="all"
+        >
           <div class="tab-content">
-            <div v-if="loading" class="loading">
-              <el-skeleton :rows="5" animated />
+            <div
+              v-if="loading"
+              class="loading"
+            >
+              <el-skeleton
+                :rows="5"
+                animated
+              />
             </div>
-            <div v-else-if="allRecommendations.length === 0" class="empty">
+            <div
+              v-else-if="allRecommendations.length === 0"
+              class="empty"
+            >
               <el-empty description="暂无推荐书单" />
             </div>
-            <div v-else class="recommendation-grid">
+            <div
+              v-else
+              class="recommendation-grid"
+            >
               <div
                 v-for="item in allRecommendations"
                 :key="item.id"
@@ -36,16 +54,26 @@
                 @click="viewDetail(item.id)"
               >
                 <div class="card-cover">
-                  <img :src="item.coverImage || '/default-booklist.jpg'" :alt="item.title" />
+                  <img
+                    :src="item.coverImage || '/default-booklist.jpg'"
+                    :alt="item.title"
+                  >
                   <div class="card-overlay">
-                    <el-button type="primary" size="small">
+                    <el-button
+                      type="primary"
+                      size="small"
+                    >
                       查看详情
                     </el-button>
                   </div>
                 </div>
                 <div class="card-content">
-                  <h3 class="card-title">{{ item.title }}</h3>
-                  <p class="card-description">{{ item.description }}</p>
+                  <h3 class="card-title">
+                    {{ item.title }}
+                  </h3>
+                  <p class="card-description">
+                    {{ item.description }}
+                  </p>
                   <div class="card-meta">
                     <span class="creator">{{ item.creatorName }}</span>
                     <div class="stats">
@@ -59,15 +87,30 @@
           </div>
         </el-tab-pane>
         
-        <el-tab-pane label="猜你喜欢" name="personalized">
+        <el-tab-pane
+          label="猜你喜欢"
+          name="personalized"
+        >
           <div class="tab-content">
-            <div v-if="personalizedLoading" class="loading">
-              <el-skeleton :rows="5" animated />
+            <div
+              v-if="personalizedLoading"
+              class="loading"
+            >
+              <el-skeleton
+                :rows="5"
+                animated
+              />
             </div>
-            <div v-else-if="personalizedRecommendations.length === 0" class="empty">
+            <div
+              v-else-if="personalizedRecommendations.length === 0"
+              class="empty"
+            >
               <el-empty description="暂无个性化推荐" />
             </div>
-            <div v-else class="book-grid">
+            <div
+              v-else
+              class="book-grid"
+            >
               <div
                 v-for="item in personalizedRecommendations"
                 :key="item.bookId"
@@ -75,21 +118,31 @@
                 @click="viewBookDetail(item.bookId)"
               >
                 <div class="book-cover">
-                  <img :src="item.coverImage || '/default-book.jpg'" :alt="item.title || '推荐图书'" />
+                  <img
+                    :src="item.coverImage || '/default-book.jpg'"
+                    :alt="item.title || '推荐图书'"
+                  >
                   <div class="recommendation-reason">
                     {{ item.reason || '基于您的阅读偏好推荐' }}
                   </div>
                 </div>
                 <div class="book-info">
-                  <h4 class="book-title">{{ item.title }}</h4>
-                  <p class="book-author">{{ item.author }}</p>
+                  <h4 class="book-title">
+                    {{ item.title }}
+                  </h4>
+                  <p class="book-author">
+                    {{ item.author }}
+                  </p>
                   <div class="book-price">
                     <span class="price">¥{{ item.price || '0.00' }}</span>
                   </div>
                   <div class="recommendation-score">
                     推荐度: {{ (item.score * 100).toFixed(0) }}%
                   </div>
-                  <el-button type="primary" size="small">
+                  <el-button
+                    type="primary"
+                    size="small"
+                  >
                     查看详情
                   </el-button>
                 </div>
@@ -97,12 +150,14 @@
             </div>
           </div>
         </el-tab-pane>
-        
       </el-tabs>
     </div>
 
     <!-- 分页组件（仅"全部"页签显示） -->
-    <div v-if="activeTab === 'all'" class="pagination-container">
+    <div
+      v-if="activeTab === 'all'"
+      class="pagination-container"
+    >
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"

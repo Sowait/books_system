@@ -3,23 +3,47 @@
     <div class="page-container">
       <!-- 页面标题和回退按钮 -->
       <div class="page-header">
-        <el-button type="text" @click="goBack" class="back-button">
+        <el-button
+          type="text"
+          class="back-button"
+          @click="goBack"
+        >
           <el-icon><ArrowLeft /></el-icon>
           返回
         </el-button>
-        <h1 class="page-title">图书详情</h1>
+        <h1 class="page-title">
+          图书详情
+        </h1>
       </div>
       
-      <div class="book-detail-content" v-loading="loading">
-        <div class="book-main-info" v-if="book">
+      <div
+        v-loading="loading"
+        class="book-detail-content"
+      >
+        <div
+          v-if="book"
+          class="book-main-info"
+        >
           <div class="book-cover-section">
-            <img :src="book.coverImage || '/default-book.jpg'" :alt="book.title" class="book-cover" />
+            <img
+              :src="book.coverImage || '/default-book.jpg'"
+              :alt="book.title"
+              class="book-cover"
+            >
             <div class="book-actions">
-              <el-button type="primary" size="large" @click="handleCollect">
+              <el-button
+                type="primary"
+                size="large"
+                @click="handleCollect"
+              >
                 <el-icon><Star /></el-icon>
                 {{ isCollected ? '已收藏' : '收藏' }}
               </el-button>
-              <el-button type="success" size="large" @click="handlePurchase">
+              <el-button
+                type="success"
+                size="large"
+                @click="handlePurchase"
+              >
                 <el-icon><Shop /></el-icon>
                 立即购买
               </el-button>
@@ -27,8 +51,15 @@
           </div>
 
           <div class="book-info-section">
-            <h1 class="book-title">{{ book.title }}</h1>
-            <h2 class="book-subtitle" v-if="book.subtitle">{{ book.subtitle }}</h2>
+            <h1 class="book-title">
+              {{ book.title }}
+            </h1>
+            <h2
+              v-if="book.subtitle"
+              class="book-subtitle"
+            >
+              {{ book.subtitle }}
+            </h2>
             
             <div class="book-meta">
               <div class="meta-item">
@@ -69,7 +100,10 @@
               <p>{{ book.description }}</p>
             </div>
 
-            <div class="book-tags" v-if="bookTags && bookTags.length > 0">
+            <div
+              v-if="bookTags && bookTags.length > 0"
+              class="book-tags"
+            >
               <h3>标签</h3>
               <div class="tags-container">
                 <el-tag
@@ -86,12 +120,21 @@
         </div>
 
         <!-- 评论组件 -->
-        <CommentList :book-id="book.id" v-if="book" />
+        <CommentList
+          v-if="book"
+          :book-id="book.id"
+        />
       </div>
 
-      <div class="empty-state" v-if="!loading && !book">
+      <div
+        v-if="!loading && !book"
+        class="empty-state"
+      >
         <el-empty description="图书不存在或已下架">
-          <el-button type="primary" @click="$router.push('/books')">
+          <el-button
+            type="primary"
+            @click="$router.push('/books')"
+          >
             返回图书列表
           </el-button>
         </el-empty>

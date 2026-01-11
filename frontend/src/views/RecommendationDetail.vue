@@ -4,28 +4,54 @@
       <div class="page-header">
         <h1>{{ recommendation?.title || '推荐详情' }}</h1>
         <el-breadcrumb separator="/">
-          <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-          <el-breadcrumb-item :to="{ path: '/recommendation' }">推荐书单</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/' }">
+            首页
+          </el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/recommendation' }">
+            推荐书单
+          </el-breadcrumb-item>
           <el-breadcrumb-item>推荐详情</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
 
-      <div v-loading="loading" class="recommendation-content">
-        <div v-if="recommendation" class="recommendation-detail">
+      <div
+        v-loading="loading"
+        class="recommendation-content"
+      >
+        <div
+          v-if="recommendation"
+          class="recommendation-detail"
+        >
           <!-- 推荐书单信息 -->
           <div class="recommendation-header">
             <div class="header-left">
-              <img :src="recommendation.coverImage || '/default-booklist.jpg'" :alt="recommendation.title" class="cover-image" />
+              <img
+                :src="recommendation.coverImage || '/default-booklist.jpg'"
+                :alt="recommendation.title"
+                class="cover-image"
+              >
               <div class="basic-info">
-                <h2 class="title">{{ recommendation.title }}</h2>
-                <p class="description">{{ recommendation.description }}</p>
+                <h2 class="title">
+                  {{ recommendation.title }}
+                </h2>
+                <p class="description">
+                  {{ recommendation.description }}
+                </p>
                 
                 <div class="meta-info">
                   <div class="creator-info">
-                    <img :src="recommendation.creatorAvatar || '/default-avatar.jpg'" :alt="recommendation.creatorName" class="creator-avatar" />
+                    <img
+                      :src="recommendation.creatorAvatar || '/default-avatar.jpg'"
+                      :alt="recommendation.creatorName"
+                      class="creator-avatar"
+                    >
                     <div>
-                      <div class="creator-name">{{ recommendation.creatorName }}</div>
-                      <div class="create-time">{{ formatDate(recommendation.createdAt) }}</div>
+                      <div class="creator-name">
+                        {{ recommendation.creatorName }}
+                      </div>
+                      <div class="create-time">
+                        {{ formatDate(recommendation.createdAt) }}
+                      </div>
                     </div>
                   </div>
                   
@@ -45,7 +71,10 @@
                   </div>
                 </div>
                 
-                <div class="tags-section" v-if="recommendation.tags">
+                <div
+                  v-if="recommendation.tags"
+                  class="tags-section"
+                >
                   <el-tag 
                     v-for="tag in recommendation.tags.split(',')" 
                     :key="tag" 
@@ -60,7 +89,11 @@
             </div>
             
             <div class="header-actions">
-              <el-button type="primary" @click="handleLike" :loading="likeLoading">
+              <el-button
+                type="primary"
+                :loading="likeLoading"
+                @click="handleLike"
+              >
                 <el-icon><Star /></el-icon>
                 {{ recommendation.isLiked ? '已点赞' : '点赞' }}
               </el-button>
@@ -74,7 +107,10 @@
           <!-- 图书列表 -->
           <div class="books-section">
             <h3>书单中的图书</h3>
-            <div class="books-grid" v-loading="booksLoading">
+            <div
+              v-loading="booksLoading"
+              class="books-grid"
+            >
               <div 
                 v-for="book in books" 
                 :key="book.id" 
@@ -82,13 +118,24 @@
                 @click="goToBookDetail(book.id)"
               >
                 <div class="book-cover">
-                  <img :src="book.coverImage || '/default-book.jpg'" :alt="book.title" />
-                  <div class="book-number">{{ book.sortOrder + 1 }}</div>
+                  <img
+                    :src="book.coverImage || '/default-book.jpg'"
+                    :alt="book.title"
+                  >
+                  <div class="book-number">
+                    {{ book.sortOrder + 1 }}
+                  </div>
                 </div>
                 <div class="book-info">
-                  <h4 class="book-title">{{ book.title }}</h4>
-                  <p class="book-author">{{ book.author }}</p>
-                  <p class="book-description">{{ book.description }}</p>
+                  <h4 class="book-title">
+                    {{ book.title }}
+                  </h4>
+                  <p class="book-author">
+                    {{ book.author }}
+                  </p>
+                  <p class="book-description">
+                    {{ book.description }}
+                  </p>
                   <div class="book-meta">
                     <span class="age-range">{{ book.ageRange }}</span>
                     <span class="price">¥{{ book.price }}</span>
@@ -97,21 +144,35 @@
               </div>
             </div>
             
-            <div v-if="!booksLoading && books.length === 0" class="empty-books">
+            <div
+              v-if="!booksLoading && books.length === 0"
+              class="empty-books"
+            >
               <el-empty description="暂无图书" />
             </div>
           </div>
 
           <!-- 推荐理由 -->
-          <div class="reason-section" v-if="recommendation.reason">
+          <div
+            v-if="recommendation.reason"
+            class="reason-section"
+          >
             <h3>推荐理由</h3>
-            <div class="reason-content">{{ recommendation.reason }}</div>
+            <div class="reason-content">
+              {{ recommendation.reason }}
+            </div>
           </div>
         </div>
 
-        <div v-if="!loading && !recommendation" class="empty-state">
+        <div
+          v-if="!loading && !recommendation"
+          class="empty-state"
+        >
           <el-empty description="推荐书单不存在或已删除">
-            <el-button type="primary" @click="$router.push('/recommendation')">
+            <el-button
+              type="primary"
+              @click="$router.push('/recommendation')"
+            >
               返回推荐列表
             </el-button>
           </el-empty>

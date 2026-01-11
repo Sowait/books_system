@@ -94,3 +94,11 @@ export function getCommentStats() {
     method: 'get'
   })
 }
+// 根据用户ID获取评论列表
+export function getCommentsByUserId(userId) {
+  return request({
+    url: '/comment/by-user',
+    method: 'get',
+    params: { userId }
+  })
+}

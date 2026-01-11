@@ -4,9 +4,18 @@
     <p>如果你能看到这个页面，说明路由是正常的</p>
     
     <div class="test-content">
-      <el-button type="primary" @click="showMessage">测试按钮</el-button>
+      <el-button
+        type="primary"
+        @click="showMessage"
+      >
+        测试按钮
+      </el-button>
       <div class="test-books">
-        <div v-for="book in testBooks" :key="book.id" class="book-item">
+        <div
+          v-for="book in testBooks"
+          :key="book.id"
+          class="book-item"
+        >
           {{ book.title }} - {{ book.author }}
         </div>
       </div>

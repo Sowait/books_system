@@ -6,39 +6,64 @@
         <el-button 
           type="primary" 
           size="small"
-          @click="batchRemove"
           :disabled="selectedFavorites.length === 0"
+          @click="batchRemove"
         >
           批量取消收藏
         </el-button>
       </div>
     </div>
 
-    <div class="favorite-content" v-loading="loading">
-      <div v-if="favorites.length === 0" class="empty-favorites">
+    <div
+      v-loading="loading"
+      class="favorite-content"
+    >
+      <div
+        v-if="favorites.length === 0"
+        class="empty-favorites"
+      >
         <el-empty description="暂无收藏">
-          <el-button type="primary" @click="$router.push('/books')">
+          <el-button
+            type="primary"
+            @click="$router.push('/books')"
+          >
             去收藏
           </el-button>
         </el-empty>
       </div>
 
-      <div v-else class="favorite-items">
-        <div class="favorite-item" v-for="item in favorites" :key="item.id">
+      <div
+        v-else
+        class="favorite-items"
+      >
+        <div
+          v-for="item in favorites"
+          :key="item.id"
+          class="favorite-item"
+        >
           <el-checkbox 
             v-model="item.selected" 
-            @change="updateSelection"
             class="item-checkbox"
+            @change="updateSelection"
           />
           
           <div class="item-image">
-            <img :src="item.bookInfo?.coverImage || '/default-book.jpg'" :alt="item.bookInfo?.title" />
+            <img
+              :src="item.bookInfo?.coverImage || '/default-book.jpg'"
+              :alt="item.bookInfo?.title"
+            >
           </div>
           
           <div class="item-info">
-            <h4 class="item-title">{{ item.bookInfo?.title }}</h4>
-            <p class="item-author">作者：{{ item.bookInfo?.author }}</p>
-            <p class="item-description">{{ item.bookInfo?.description }}</p>
+            <h4 class="item-title">
+              {{ item.bookInfo?.title }}
+            </h4>
+            <p class="item-author">
+              作者：{{ item.bookInfo?.author }}
+            </p>
+            <p class="item-description">
+              {{ item.bookInfo?.description }}
+            </p>
             <div class="item-meta">
               <span class="item-price">¥{{ item.bookInfo?.price }}</span>
               <span class="item-category">{{ item.bookInfo?.categoryName }}</span>
@@ -56,8 +81,8 @@
             <el-button 
               type="text" 
               size="small"
-              @click="removeFavorite(item)"
               class="remove-btn"
+              @click="removeFavorite(item)"
             >
               取消收藏
             </el-button>
@@ -67,7 +92,10 @@
     </div>
 
     <!-- 分页 -->
-    <div class="pagination" v-if="favorites.length > 0">
+    <div
+      v-if="favorites.length > 0"
+      class="pagination"
+    >
       <el-pagination
         v-model:current-page="pagination.current"
         v-model:page-size="pagination.size"

@@ -11,46 +11,113 @@
           placeholder="搜索图书名称或作者"
           style="width: 300px"
           @keyup.enter="searchBooks"
-        >
-        </el-input>
+        />
 
       
 
-        <el-select v-model="selectedCategory" placeholder="选择分类" style="width: 150px">
-          <el-option label="全部分类" value="" />
-          <el-option label="文学艺术" value="1" />
-          <el-option label="科普百科" value="2" />
-          <el-option label="教育学习" value="3" />
-          <el-option label="生活益智" value="4" />
-          <el-option label="绘本漫画" value="5" />
+        <el-select
+          v-model="selectedCategory"
+          placeholder="选择分类"
+          style="width: 150px"
+        >
+          <el-option
+            label="全部分类"
+            value=""
+          />
+          <el-option
+            label="文学艺术"
+            value="1"
+          />
+          <el-option
+            label="科普百科"
+            value="2"
+          />
+          <el-option
+            label="教育学习"
+            value="3"
+          />
+          <el-option
+            label="生活益智"
+            value="4"
+          />
+          <el-option
+            label="绘本漫画"
+            value="5"
+          />
         </el-select>
 
-        <el-select v-model="selectedAgeRange" placeholder="年龄段" style="width: 150px">
-          <el-option label="全部年龄" value="" />
-          <el-option label="3-5岁" value="3-5" />
-          <el-option label="6-8岁" value="6-8" />
-          <el-option label="9-12岁" value="9-12" />
-          <el-option label="13-15岁" value="13-15" />
+        <el-select
+          v-model="selectedAgeRange"
+          placeholder="年龄段"
+          style="width: 150px"
+        >
+          <el-option
+            label="全部年龄"
+            value=""
+          />
+          <el-option
+            label="3-5岁"
+            value="3-5"
+          />
+          <el-option
+            label="6-8岁"
+            value="6-8"
+          />
+          <el-option
+            label="9-12岁"
+            value="9-12"
+          />
+          <el-option
+            label="13-15岁"
+            value="13-15"
+          />
         </el-select>
 
-        <el-select v-model="sortBy" placeholder="排序方式" style="width: 150px">
-          <el-option label="最早发布" value="created_at" />
-          <el-option label="价格从低到高" value="price_asc" />
-          <el-option label="价格从高到低" value="price_desc" />
-          <el-option label="评分最高" value="rating" />
+        <el-select
+          v-model="sortBy"
+          placeholder="排序方式"
+          style="width: 150px"
+        >
+          <el-option
+            label="最早发布"
+            value="created_at"
+          />
+          <el-option
+            label="价格从低到高"
+            value="price_asc"
+          />
+          <el-option
+            label="价格从高到低"
+            value="price_desc"
+          />
+          <el-option
+            label="评分最高"
+            value="rating"
+          />
         </el-select>
 
-          <el-button type="default" @click="searchBooks" class="search-button">
+        <el-button
+          type="default"
+          class="search-button"
+          @click="searchBooks"
+        >
           <el-icon><Search /></el-icon>
           搜索
         </el-button>
-        <el-button type="default" @click="resetFilters" class="reset-button">
+        <el-button
+          type="default"
+          class="reset-button"
+          @click="resetFilters"
+        >
           <el-icon><Refresh /></el-icon>
           重置
         </el-button>
       </div>
 
-      <div class="books-grid" v-loading="loading">
+      <div
+        v-loading="loading"
+        class="books-grid"
+      >
         <div
           v-for="book in books"
           :key="book.id"
@@ -58,22 +125,39 @@
           @click="goToBookDetail(book.id)"
         >
           <div class="book-cover">
-            <img :src="book.coverImage || '/default-book.jpg'" :alt="book.title" />
-            <div class="book-rating" v-if="book.averageRating">
+            <img
+              :src="book.coverImage || '/default-book.jpg'"
+              :alt="book.title"
+            >
+            <div
+              v-if="book.averageRating"
+              class="book-rating"
+            >
               <el-icon><Star /></el-icon>
               {{ book.averageRating.toFixed(1) }}
             </div>
           </div>
           <div class="book-info">
-            <h3 class="book-title">{{ book.title }}</h3>
-            <p class="book-author">{{ book.author }}</p>
-            <p class="book-age-range">{{ book.ageRange }}</p>
-            <div class="book-price">¥{{ book.price }}</div>
+            <h3 class="book-title">
+              {{ book.title }}
+            </h3>
+            <p class="book-author">
+              {{ book.author }}
+            </p>
+            <p class="book-age-range">
+              {{ book.ageRange }}
+            </p>
+            <div class="book-price">
+              ¥{{ book.price }}
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="pagination-container" v-if="total > 0">
+      <div
+        v-if="total > 0"
+        class="pagination-container"
+      >
         <el-pagination
           :current-page="currentPage"
           :page-size="pageSize"
@@ -85,7 +169,10 @@
         />
       </div>
 
-      <div class="empty-state" v-if="!loading && books.length === 0">
+      <div
+        v-if="!loading && books.length === 0"
+        class="empty-state"
+      >
         <el-empty description="暂无图书数据" />
       </div>
     </div>
