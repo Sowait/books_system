@@ -344,6 +344,7 @@ const viewMode = ref('recommendation')
 const recommendationSubtitle = ref('基于你最近的搜索、浏览、收藏、评论与下单行为')
 const recommendationTags = ref([])
 const recommendationLoading = ref(false)
+const allRecommendedBooks = ref([])
 const recommendedBooks = ref([
   {
     id: 4,
@@ -382,6 +383,34 @@ const recommendedBooks = ref([
     description: '大兔子和小兔子关于爱的对话，温馨感人，是亲子共读的经典绘本。'
   }
 ])
+
+const pickRandomUnique = (list, count) => {
+  const arr = Array.isArray(list) ? [...list] : []
+  const result = []
+  const safeCount = Math.max(0, Math.min(count || 0, arr.length))
+  for (let i = 0; i < safeCount; i++) {
+    const idx = Math.floor(Math.random() * arr.length)
+    result.push(arr[idx])
+    arr.splice(idx, 1)
+  }
+  return result
+}
+
+const applyRecommendationSample = () => {
+  const sorted = Array.isArray(allRecommendedBooks.value) ? allRecommendedBooks.value : []
+  if (sorted.length === 0) return
+  const pickCount = Math.min(4, sorted.length)
+  const topHalfSize = Math.max(1, Math.ceil(sorted.length / 2))
+  const candidateSize = Math.min(sorted.length, Math.max(topHalfSize, pickCount))
+  const candidates = sorted.slice(0, candidateSize)
+  const picked = pickRandomUnique(candidates, pickCount)
+  recommendedBooks.value = picked
+
+  recommendationTags.value = picked
+    .map((item) => item.reason)
+    .filter((v) => typeof v === 'string' && v.trim().length > 0)
+    .slice(0, 4)
+}
 
 const enrichRecommendedDescriptions = async (rows) => {
   const targets = (Array.isArray(rows) ? rows : [])
@@ -433,7 +462,7 @@ const loadRecommendedBooks = async () => {
     const items = Array.isArray(response.data) ? response.data : []
     if (items.length === 0) return
 
-    recommendedBooks.value = items.map((item) => ({
+    const mapped = items.map((item) => ({
       id: item.bookId ?? item.id,
       title: item.title,
       author: item.author,
@@ -445,10 +474,9 @@ const loadRecommendedBooks = async () => {
       score: item.score
     })).filter((item) => item.id != null)
 
-    recommendationTags.value = recommendedBooks.value
-      .map((item) => item.reason)
-      .filter((v) => typeof v === 'string' && v.trim().length > 0)
-      .slice(0, 4)
+    mapped.sort((a, b) => Number(b?.score ?? 0) - Number(a?.score ?? 0))
+    allRecommendedBooks.value = mapped
+    applyRecommendationSample()
 
     await enrichRecommendedDescriptions(recommendedBooks.value)
   } catch (error) {
@@ -459,6 +487,11 @@ const loadRecommendedBooks = async () => {
 }
 
 const refreshRecommendations = async () => {
+  if (Array.isArray(allRecommendedBooks.value) && allRecommendedBooks.value.length > 0) {
+    applyRecommendationSample()
+    await enrichRecommendedDescriptions(recommendedBooks.value)
+    return
+  }
   await loadRecommendedBooks()
 }
 
