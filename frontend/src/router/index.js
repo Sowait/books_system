@@ -95,6 +95,12 @@ const routes = [
     meta: { requiresAuth: true, roles: ['ADMIN'] }
   },
   {
+    path: '/admin/recommendation-analytics',
+    name: 'RecommendationAnalytics',
+    component: () => import('@/views/Statistics.vue'),
+    meta: { requiresAuth: true, roles: ['ADMIN'], analytics: 'recommendation' }
+  },
+  {
     path: '/admin/users',
     name: 'AdminUsers',
     component: () => import('@/views/admin/UserManagement.vue'),

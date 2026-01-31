@@ -5,8 +5,12 @@ import com.books.common.PageResult;
 import com.books.common.Result;
 import com.books.entity.Book;
 import com.books.service.BookService;
+import com.books.service.RecoAnalyticsService;
+import com.books.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import javax.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/book")
@@ -16,6 +20,26 @@ public class BookController {
     @Autowired
     private BookService bookService;
 
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private RecoAnalyticsService recoAnalyticsService;
+
+    private Long getUserIdFromToken(HttpServletRequest request) {
+        if (request == null) return null;
+        String token = request.getHeader("Authorization");
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+            try {
+                return jwtUtil.getUserIdFromToken(token);
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
     @GetMapping("/list")
     public Result<PageResult<Book>> getBookList(
             @RequestParam(defaultValue = "1") Long current,
@@ -24,10 +48,13 @@ public class BookController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) String ageRange,
             @RequestParam(defaultValue = "created_at") String sortBy,
-            @RequestParam(required = false) Integer status) {
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) Long userId,
+            HttpServletRequest request) {
         
         Page<Book> page = new Page<>(current, size);
-        Page<Book> bookPage = bookService.getBookPage(page, keyword, categoryId, ageRange, sortBy, status);
+        Long finalUserId = userId != null ? userId : getUserIdFromToken(request);
+        Page<Book> bookPage = bookService.getBookPage(page, keyword, categoryId, ageRange, sortBy, status, finalUserId);
         
         PageResult<Book> pageResult = PageResult.of(
             bookPage.getTotal(), 
@@ -35,6 +62,13 @@ public class BookController {
             bookPage.getCurrent(), 
             bookPage.getSize()
         );
+
+        try {
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                recoAnalyticsService.recordSearch(finalUserId, keyword);
+            }
+        } catch (Exception ignored) {
+        }
         
         return Result.success(pageResult);
     }
@@ -46,7 +80,7 @@ public class BookController {
             @RequestParam(required = false) String keyword) {
         
         Page<Book> page = new Page<>(current, size);
-        Page<Book> bookPage = bookService.getBookPage(page, keyword, null, null, "created_at", null);
+        Page<Book> bookPage = bookService.getBookPage(page, keyword, null, null, "created_at", null, null);
         
         PageResult<Book> pageResult = PageResult.of(
             bookPage.getTotal(), 
@@ -72,7 +106,8 @@ public class BookController {
     public Result<PageResult<Book>> searchBooks(
             @RequestParam(defaultValue = "1") Long current,
             @RequestParam(defaultValue = "12") Long size,
-            @RequestParam String keyword) {
+            @RequestParam String keyword,
+            HttpServletRequest request) {
         
         Page<Book> page = new Page<>(current, size);
         Page<Book> bookPage = bookService.searchBooks(page, keyword);
@@ -83,7 +118,13 @@ public class BookController {
             bookPage.getCurrent(), 
             bookPage.getSize()
         );
-        
+
+        try {
+            Long userId = getUserIdFromToken(request);
+            recoAnalyticsService.recordSearch(userId, keyword);
+        } catch (Exception ignored) {
+        }
+
         return Result.success(pageResult);
     }
 
@@ -167,4 +208,3 @@ public class BookController {
         return Result.success(books);
     }
 }
-

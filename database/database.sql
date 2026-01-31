@@ -225,6 +225,97 @@ ALTER TABLE recommendation_lists ADD CONSTRAINT fk_recommendation_lists_creator 
 ALTER TABLE recommendation_books ADD CONSTRAINT fk_recommendation_books_list FOREIGN KEY (list_id) REFERENCES recommendation_lists(id) ON DELETE CASCADE;
 ALTER TABLE recommendation_books ADD CONSTRAINT fk_recommendation_books_book FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE;
 
+-- ================================================================================
+-- 推荐分析与关键词统计（新增）
+-- ================================================================================
+
+CREATE TABLE reco_behavior_events (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '事件ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    book_id BIGINT COMMENT '图书ID（可空，搜索等无图书时为空）',
+    event_type ENUM('VIEW', 'COLLECT', 'PURCHASE', 'COMMENT', 'SEARCH', 'RECOMMENDER') NOT NULL COMMENT '事件类型',
+    duration INT COMMENT '停留/浏览时长(秒)',
+    payload TEXT COMMENT '扩展信息（如搜索词、来源等）',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    
+    INDEX idx_reco_events_user_id (user_id),
+    INDEX idx_reco_events_book_id (book_id),
+    INDEX idx_reco_events_type (event_type),
+    INDEX idx_reco_events_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推荐行为事件流水表';
+
+CREATE TABLE reco_user_keyword_daily (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    keyword VARCHAR(100) NOT NULL COMMENT '关键词',
+    keyword_type ENUM('BOOK_TAG', 'CATEGORY', 'AUTHOR', 'TITLE', 'SEARCH', 'COMMENT') NOT NULL COMMENT '关键词来源类型',
+    day DATE NOT NULL COMMENT '统计日期',
+    cnt INT DEFAULT 0 COMMENT '次数',
+    last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最后一次出现时间',
+    
+    UNIQUE KEY uk_reco_kw_day (user_id, keyword, keyword_type, day),
+    INDEX idx_reco_kw_user_id (user_id),
+    INDEX idx_reco_kw_day (day),
+    INDEX idx_reco_kw_type (keyword_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户关键词日统计表';
+
+CREATE TABLE reco_weight_config (
+    `signal` VARCHAR(30) PRIMARY KEY COMMENT '信号标识',
+    weight DECIMAL(6,4) NOT NULL COMMENT '权重(0-1)',
+    enabled TINYINT DEFAULT 1 COMMENT '是否启用(1启用0禁用)',
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推荐权重配置表';
+
+CREATE TABLE reco_sentiment_lexicon (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    word VARCHAR(20) NOT NULL COMMENT '情绪词',
+    polarity TINYINT NOT NULL COMMENT '极性(1正向,-1负向)',
+    weight DECIMAL(4,2) DEFAULT 1.00 COMMENT '权重',
+    enabled TINYINT DEFAULT 1 COMMENT '是否启用(1启用0禁用)',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    
+    UNIQUE KEY uk_reco_sent_word (word),
+    INDEX idx_reco_sent_enabled (enabled),
+    INDEX idx_reco_sent_polarity (polarity)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评论情绪词典表';
+
+CREATE TABLE reco_comment_analysis (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    comment_id BIGINT NOT NULL COMMENT '评论ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    book_id BIGINT NOT NULL COMMENT '图书ID',
+    char_len INT DEFAULT 0 COMMENT '评论字数',
+    pos_hit INT DEFAULT 0 COMMENT '正向词命中数',
+    neg_hit INT DEFAULT 0 COMMENT '负向词命中数',
+    sentiment_score DECIMAL(6,4) DEFAULT 0.0000 COMMENT '情绪分(-1~1)',
+    extracted_keywords VARCHAR(500) COMMENT '抽取出的关键词（逗号分隔）',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    
+    UNIQUE KEY uk_reco_comment_id (comment_id),
+    INDEX idx_reco_comment_user_book (user_id, book_id),
+    INDEX idx_reco_comment_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评论情绪分析结果表';
+
+INSERT INTO reco_weight_config (`signal`, weight, enabled) VALUES
+('SEARCH', 0.1500, 1),
+('VIEW', 0.2000, 1),
+('COLLECT', 0.1800, 1),
+('PURCHASE', 0.2200, 1),
+('COMMENT', 0.1200, 1),
+('RECOMMENDER', 0.1300, 1),
+('AGE', 0.3000, 1);
+
+INSERT INTO reco_sentiment_lexicon (word, polarity, weight, enabled) VALUES
+('好', 1, 1.00, 1),
+('很好', 1, 1.20, 1),
+('棒', 1, 1.20, 1),
+('推荐', 1, 1.10, 1),
+('喜欢', 1, 1.00, 1),
+('差', -1, 1.00, 1),
+('不好', -1, 1.10, 1),
+('失望', -1, 1.20, 1),
+('糟糕', -1, 1.30, 1);
+
 
 -- ================================================================================
 -- 第二部分：测试数据
@@ -249,6 +340,10 @@ INSERT INTO users (username, password, email, phone, role, age_range, avatar, st
 ('child2', '$2a$10$Wo2pFO8oWOzUayKYHiT9M..R9p8aeyleFvqEohEvulCKkGA1YtaUa', 'child2@example.com', '13800138006', 'CHILD', '9-12', '/images/child-avatar2.jpg', 1),
 ('child3', '$2a$10$Wo2pFO8oWOzUayKYHiT9M..R9p8aeyleFvqEohEvulCKkGA1YtaUa', 'child3@example.com', '13800138007', 'CHILD', '3-5', '/images/child-avatar3.jpg', 1),
 ('child4', '$2a$10$Wo2pFO8oWOzUayKYHiT9M..R9p8aeyleFvqEohEvulCKkGA1YtaUa', 'child4@example.com', '13800138008', 'CHILD', '13-15', '/images/child-avatar4.jpg', 1);
+('child5', '$2a$10$Wo2pFO8oWOzUayKYHiT9M..R9p8aeyleFvqEohEvulCKkGA1YtaUa', 'child5@example.com', '13800138015', 'CHILD', '6-8', 'https://img1.baidu.com/it/u=2396852803,3266932725&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=500', 1),
+('child6', '$2a$10$Wo2pFO8oWOzUayKYHiT9M..R9p8aeyleFvqEohEvulCKkGA1YtaUa', 'child6@example.com', '13800138016', 'CHILD', '9-12', '/images/child-avatar2.jpg', 1),
+('child7', '$2a$10$Wo2pFO8oWOzUayKYHiT9M..R9p8aeyleFvqEohEvulCKkGA1YtaUa', 'child7@example.com', '13800138017', 'CHILD', '3-5', '/images/child-avatar3.jpg', 1),
+('child8', '$2a$10$Wo2pFO8oWOzUayKYHiT9M..R9p8aeyleFvqEohEvulCKkGA1YtaUa', 'child8@example.com', '13800138018', 'CHILD', '13-15', '/images/child-avatar4.jpg', 1);
 
 -- 更新儿童用户的家长关联
 UPDATE users SET parent_id = 5 WHERE username IN ('child1', 'child2');
@@ -295,35 +390,35 @@ INSERT INTO categories (name, description, parent_id, sort_order, status) VALUES
 
 -- 插入图书数据
 INSERT INTO books (isbn, title, subtitle, author, publisher, publish_date, category_id, age_range, cover_image, description, price, page_count, language, status, created_by) VALUES
-('9787020002207', '小王子', '经典童话故事', '安托万·德·圣埃克苏佩里', '人民文学出版社', '2003-08-01', 6, '9-12', 'https://img0.baidu.com/it/u=599268149,373343896&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=655', '这是一部关于爱与责任的经典童话，讲述了小王子从自己星球出发前往地球的过程中，所经历的各种历险。', 22.00, 120, '中文', 1, 2),
+('9787020002207', '小王子', '经典童话故事', '安托万·德·圣埃克苏佩里', '人民文学出版社', '2003-08-01', 1, '9-12', 'https://img0.baidu.com/it/u=599268149,373343896&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=655', '这是一部关于爱与责任的经典童话，讲述了小王子从自己星球出发前往地球的过程中，所经历的各种历险。', 22.00, 120, '中文', 1, 2),
 
-('9787533259342', '夏洛的网', '关于友谊与生命的经典', 'E.B.怀特', '明天出版社', '2004-05-01', 7, '9-12', 'https://img2.baidu.com/it/u=2487295928,597854475&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=654', '一个关于友谊、生命和死亡的温暖故事，小猪威尔伯和蜘蛛夏洛之间的友谊感动了无数读者。', 28.00, 200, '中文', 1, 2),
+('9787533259342', '夏洛的网', '关于友谊与生命的经典', 'E.B.怀特', '明天出版社', '2004-05-01', 2, '9-12', 'https://img2.baidu.com/it/u=2487295928,597854475&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=654', '一个关于友谊、生命和死亡的温暖故事，小猪威尔伯和蜘蛛夏洛之间的友谊感动了无数读者。', 28.00, 200, '中文', 1, 2),
 
-('9787544242548', '窗边的小豆豆', '黑柳彻子经典作品', '黑柳彻子', '南海出版公司', '2008-04-01', 7, '6-8', 'https://img2.baidu.com/it/u=614372611,2111334735&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=708', '作者黑柳彻子上小学时的一段真实经历，讲述了小豆豆在巴学园的快乐学习生活。', 25.00, 280, '中文', 1, 2),
+('9787544242548', '窗边的小豆豆', '黑柳彻子经典作品', '黑柳彻子', '南海出版公司', '2008-04-01', 1, '6-8', 'https://img2.baidu.com/it/u=614372611,2111334735&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=708', '作者黑柳彻子上小学时的一段真实经历，讲述了小豆豆在巴学园的快乐学习生活。', 25.00, 280, '中文', 1, 2),
 
-('9787530213121', '神奇校车', '科普图画书系列', '乔安娜·柯尔', '新蕾出版社', '2011-06-01', 12, '6-8', 'https://img2.baidu.com/it/u=1918048323,3284083841&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=717', '卷毛老师带着学生们乘坐神奇校车，进行各种奇妙的科学探险，让孩子们在轻松愉快的阅读中学习科学知识。', 15.00, 40, '中文', 1, 2),
+('9787530213121', '神奇校车', '科普图画书系列', '乔安娜·柯尔', '新蕾出版社', '2011-06-01', 3, '6-8', 'https://img2.baidu.com/it/u=1918048323,3284083841&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=717', '卷毛老师带着学生们乘坐神奇校车，进行各种奇妙的科学探险，让孩子们在轻松愉快的阅读中学习科学知识。', 15.00, 40, '中文', 1, 2),
 
-('9787544816471', '猜猜我有多爱你', '温馨的亲子绘本', '山姆·麦克布雷尼', '明天出版社', '2008-12-01', 21, '3-5', 'https://img0.baidu.com/it/u=2420282054,3627933386&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=606', '大兔子和小兔子关于爱的对话，温馨感人，是亲子共读的经典绘本。', 35.00, 32, '中文', 1, 2),
+('9787544816471', '猜猜我有多爱你', '温馨的亲子绘本', '山姆·麦克布雷尼', '明天出版社', '2008-12-01', 4, '3-5', 'https://img0.baidu.com/it/u=2420282054,3627933386&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=606', '大兔子和小兔子关于爱的对话，温馨感人，是亲子共读的经典绘本。', 35.00, 32, '中文', 1, 2),
 
-('9787544253994', '好饿的毛毛虫', '经典认知绘本', '艾瑞·卡尔', '明天出版社', '2008-04-01', 21, '3-5', 'https://img2.baidu.com/it/u=645316368,4226391425&fm=253&fmt=auto&app=138&f=JPEG?w=800&h=981', '一条毛毛虫从出生到变成蝴蝶的过程，帮助幼儿认识星期、数字和食物。', 39.80, 24, '中文', 1, 2),
+('9787544253994', '好饿的毛毛虫', '经典认知绘本', '艾瑞·卡尔', '明天出版社', '2008-04-01', 1, '3-5', 'https://img2.baidu.com/it/u=645316368,4226391425&fm=253&fmt=auto&app=138&f=JPEG?w=800&h=981', '一条毛毛虫从出生到变成蝴蝶的过程，帮助幼儿认识星期、数字和食物。', 39.80, 24, '中文', 1, 2),
 
-('9787506365437', '哈利·波特与魔法石', '魔法世界的冒险', 'J.K.罗琳', '人民文学出版社', '2008-07-01', 7, '13-15', 'https://img2.baidu.com/it/u=1662201138,1694734436&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=666', '哈利·波特发现自己是巫师，进入霍格沃茨魔法学校学习，开始了奇妙的魔法冒险。', 45.00, 309, '中文', 1, 2),
+('9787506365437', '哈利·波特与魔法石', '魔法世界的冒险', 'J.K.罗琳', '人民文学出版社', '2008-07-01', 2, '13-15', 'https://img2.baidu.com/it/u=1662201138,1694734436&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=666', '哈利·波特发现自己是巫师，进入霍格沃茨魔法学校学习，开始了奇妙的魔法冒险。', 45.00, 309, '中文', 1, 2),
 
-('9787532748280', '昆虫记', '法布尔经典作品', '让-亨利·法布尔', '上海译文出版社', '2001-09-01', 8, '9-12', '/images/kunchongji.jpg', '法国昆虫学家法布尔对昆虫世界的详细观察记录，生动有趣，是科普经典。', 28.00, 320, '中文', 1, 2),
+('9787532748280', '昆虫记', '法布尔经典作品', '让-亨利·法布尔', '上海译文出版社', '2001-09-01', 2, '9-12', 'https://p1.ssl.qhimgs1.com/sdr/400__/t013d4128333c50a22b.jpg', '法国昆虫学家法布尔对昆虫世界的详细观察记录，生动有趣，是科普经典。', 28.00, 320, '中文', 1, 2),
 
-('9787544238977', '爷爷一定有办法', '创意与温情并存', '菲比·吉尔曼', '明天出版社', '2008-12-01', 22, '3-5', '/images/yeyeyidingyoubanfa.jpg', '爷爷总能把旧东西变成新宝贝，体现了节约精神和创造力，温暖感人。', 32.80, 32, '中文', 1, 2),
+('9787544238977', '爷爷一定有办法', '创意与温情并存', '菲比·吉尔曼', '明天出版社', '2008-12-01', 3, '3-5', '/images/yeyeyidingyoubanfa.jpg', '爷爷总能把旧东西变成新宝贝，体现了节约精神和创造力，温暖感人。', 32.80, 32, '中文', 1, 2),
 
-('9787544247278', '我爸爸', '父爱主题绘本', '安东尼·布朗', '河北教育出版社', '2007-01-01', 21, '3-5', 'https://img2.baidu.com/it/u=3514802342,1824415707&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=572', '通过孩子的视角描述爸爸的各种形象，温馨幽默，增进父子感情。', 29.80, 32, '中文', 1, 2),
+('9787544247278', '我爸爸', '父爱主题绘本', '安东尼·布朗', '河北教育出版社', '2007-01-01', 4, '3-5', 'https://img2.baidu.com/it/u=3514802342,1824415707&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=572', '通过孩子的视角描述爸爸的各种形象，温馨幽默，增进父子感情。', 29.80, 32, '中文', 1, 2),
 
-('9787530215583', '小猪唏哩呼噜', '幽默童话故事', '孙幼军', '新蕾出版社', '2008-12-01', 6, '6-8', '/images/xiaozhuxilihulu.jpg', '小猪唏哩呼噜的有趣冒险故事，语言幽默，情节生动，深受小朋友喜爱。', 18.00, 150, '中文', 1, 2),
+('9787530215583', '小猪唏哩呼噜', '幽默童话故事', '孙幼军', '新蕾出版社', '2008-12-01', 4, '6-8', '/images/xiaozhuxilihulu.jpg', '小猪唏哩呼噜的有趣冒险故事，语言幽默，情节生动，深受小朋友喜爱。', 18.00, 150, '中文', 1, 2),
 
-('9787544234177', '逃家小兔', '母爱主题经典绘本', '玛格丽特·怀兹·布朗', '明天出版社', '2008-12-01', 21, '3-5', 'https://img0.baidu.com/it/u=3641038219,1295637590&fm=253&fmt=auto&app=138&f=JPEG?w=911&h=800', '小兔子想要离家出走，但妈妈总是能找到它，体现了母爱的伟大。', 29.80, 32, '中文', 1, 2),
+('9787544234177', '逃家小兔', '母爱主题经典绘本', '玛格丽特·怀兹·布朗', '明天出版社', '2008-12-01', 4, '3-5', 'https://img0.baidu.com/it/u=3641038219,1295637590&fm=253&fmt=auto&app=138&f=JPEG?w=911&h=800', '小兔子想要离家出走，但妈妈总是能找到它，体现了母爱的伟大。', 29.80, 32, '中文', 1, 2),
 
-('9787544248992', '爱心树', '关于给予与接受', '谢尔·希尔弗斯坦', '南海出版公司', '2007-06-01', 7, '6-8', '/images/aixinshu.jpg', '一棵苹果树和一个男孩的故事，探讨了给予与接受的关系，感人至深。', 25.00, 64, '中文', 1, 2),
+('9787544248992', '爱心树', '关于给予与接受', '谢尔·希尔弗斯坦', '南海出版公司', '2007-06-01', 1, '6-8', '/images/aixinshu.jpg', '一棵苹果树和一个男孩的故事，探讨了给予与接受的关系，感人至深。', 25.00, 64, '中文', 1, 2),
 
-('9787530213114', '神奇的校车·桥梁书版', '科学启蒙读物', '乔安娜·柯尔', '新蕾出版社', '2011-06-01', 12, '6-8', 'https://img0.baidu.com/it/u=3930402744,2896167877&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=656', '适合低年级学生阅读的科学启蒙读物，内容丰富，图文并茂。', 12.00, 80, '中文', 1, 2),
+('9787530213114', '神奇的校车·桥梁书版', '科学启蒙读物', '乔安娜·柯尔', '新蕾出版社', '2011-06-01', 2, '6-8', 'https://img0.baidu.com/it/u=3930402744,2896167877&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=656', '适合低年级学生阅读的科学启蒙读物，内容丰富，图文并茂。', 12.00, 80, '中文', 1, 2),
 
-('9787544254006', '大卫，不可以', '行为习惯养成绘本', '大卫·香农', '河北教育出版社', '2007-01-01', 23, '3-5', 'https://img1.baidu.com/it/u=2115290944,1308916150&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=632', '通过大卫的各种调皮行为，帮助幼儿建立正确的行为规范。', 33.80, 32, '中文', 1, 2);
+('9787544254006', '大卫，不可以', '行为习惯养成绘本', '大卫·香农', '河北教育出版社', '2007-01-01', 3, '3-5', 'https://img1.baidu.com/it/u=2115290944,1308916150&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=632', '通过大卫的各种调皮行为，帮助幼儿建立正确的行为规范。', 33.80, 32, '中文', 1, 2);
 
 -- 插入图书标签数据
 INSERT INTO book_tags (book_id, tag_name, tag_type) VALUES

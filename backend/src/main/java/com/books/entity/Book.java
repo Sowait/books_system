@@ -7,6 +7,8 @@ import lombok.EqualsAndHashCode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -85,5 +87,11 @@ public class Book {
     
     @TableField(exist = false)
     private String creatorName;
+
+    @TableField(exist = false)
+    private Double recommendationScore;
+
+    @TableField(exist = false)
+    private List<Map<String, Object>> recommendationContributions;
 
 }

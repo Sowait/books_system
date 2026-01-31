@@ -8,12 +8,15 @@ import com.books.entity.UserBehavior;
 import com.books.mapper.BookMapper;
 import com.books.mapper.UserBehaviorMapper;
 import com.books.service.BookService;
+import com.books.service.UserBehaviorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class BookServiceImpl extends ServiceImpl<BookMapper, Book> implements BookService {
@@ -21,8 +24,11 @@ public class BookServiceImpl extends ServiceImpl<BookMapper, Book> implements Bo
     @Autowired
     private UserBehaviorMapper userBehaviorMapper;
 
+    @Autowired
+    private UserBehaviorService userBehaviorService;
+
     @Override
-    public Page<Book> getBookPage(Page<Book> page, String keyword, Long categoryId, String ageRange, String sortBy, Integer status) {
+    public Page<Book> getBookPage(Page<Book> page, String keyword, Long categoryId, String ageRange, String sortBy, Integer status, Long userId) {
         QueryWrapper<Book> wrapper = new QueryWrapper<>();
         
         // 关键词搜索
@@ -45,6 +51,57 @@ public class BookServiceImpl extends ServiceImpl<BookMapper, Book> implements Bo
         // 状态筛选（如果不传status，则显示所有状态的图书）
         if (status != null) {
             wrapper.eq("status", status);
+        }
+
+        if ("recommendation".equals(sortBy) && userId != null) {
+            List<Book> all = list(wrapper);
+            if (all != null && !all.isEmpty()) {
+                all.forEach(this::setBookExtendedFields);
+
+                List<Long> ids = all.stream().map(Book::getId).collect(java.util.stream.Collectors.toList());
+                List<Map<String, Object>> scoreRows = userBehaviorService.getBookScoreDetails(userId, ids);
+                Map<Long, Map<String, Object>> scoreMap = new HashMap<>();
+                for (Map<String, Object> row : scoreRows) {
+                    if (row == null) continue;
+                    Object bookIdObj = row.get("bookId");
+                    if (!(bookIdObj instanceof Number)) continue;
+                    scoreMap.put(((Number) bookIdObj).longValue(), row);
+                }
+
+                for (Book b : all) {
+                    Map<String, Object> row = b != null ? scoreMap.get(b.getId()) : null;
+                    if (row != null) {
+                        Object scoreObj = row.get("score");
+                        if (scoreObj instanceof Number) {
+                            b.setRecommendationScore(((Number) scoreObj).doubleValue());
+                        }
+                        Object contribObj = row.get("contributions");
+                        if (contribObj instanceof List) {
+                            b.setRecommendationContributions((List<Map<String, Object>>) contribObj);
+                        }
+                    } else if (b != null) {
+                        b.setRecommendationScore(0.0);
+                        b.setRecommendationContributions(new ArrayList<>());
+                    }
+                }
+
+                all.sort((a, b) -> Double.compare(
+                        b != null && b.getRecommendationScore() != null ? b.getRecommendationScore() : 0.0,
+                        a != null && a.getRecommendationScore() != null ? a.getRecommendationScore() : 0.0
+                ));
+            }
+
+            long total = all != null ? all.size() : 0;
+            long current = page.getCurrent();
+            long size = page.getSize();
+            int from = (int) Math.max(0, (current - 1) * size);
+            int to = (int) Math.min(total, from + size);
+            List<Book> records = (all != null && from < to) ? all.subList(from, to) : new ArrayList<>();
+
+            Page<Book> result = new Page<>(current, size);
+            result.setTotal(total);
+            result.setRecords(records);
+            return result;
         }
         
         // 排序
@@ -69,6 +126,31 @@ public class BookServiceImpl extends ServiceImpl<BookMapper, Book> implements Bo
         // 设置扩展字段
         if (result.getRecords() != null && !result.getRecords().isEmpty()) {
             result.getRecords().forEach(this::setBookExtendedFields);
+        }
+
+        if (userId != null && result.getRecords() != null && !result.getRecords().isEmpty()) {
+            List<Long> ids = result.getRecords().stream().map(Book::getId).collect(java.util.stream.Collectors.toList());
+            List<Map<String, Object>> scoreRows = userBehaviorService.getBookScoreDetails(userId, ids);
+            Map<Long, Map<String, Object>> scoreMap = new HashMap<>();
+            for (Map<String, Object> row : scoreRows) {
+                if (row == null) continue;
+                Object bookIdObj = row.get("bookId");
+                if (!(bookIdObj instanceof Number)) continue;
+                scoreMap.put(((Number) bookIdObj).longValue(), row);
+            }
+
+            for (Book b : result.getRecords()) {
+                Map<String, Object> row = b != null ? scoreMap.get(b.getId()) : null;
+                if (row == null) continue;
+                Object scoreObj = row.get("score");
+                if (scoreObj instanceof Number) {
+                    b.setRecommendationScore(((Number) scoreObj).doubleValue());
+                }
+                Object contribObj = row.get("contributions");
+                if (contribObj instanceof List) {
+                    b.setRecommendationContributions((List<Map<String, Object>>) contribObj);
+                }
+            }
         }
         
         return result;

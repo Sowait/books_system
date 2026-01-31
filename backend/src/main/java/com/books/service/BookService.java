@@ -11,7 +11,7 @@ public interface BookService extends IService<Book> {
     /**
      * 分页查询图书
      */
-    Page<Book> getBookPage(Page<Book> page, String keyword, Long categoryId, String ageRange, String sortBy, Integer status);
+    Page<Book> getBookPage(Page<Book> page, String keyword, Long categoryId, String ageRange, String sortBy, Integer status, Long userId);
     
     /**
      * 根据ID获取图书详情

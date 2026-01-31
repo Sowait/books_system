@@ -54,6 +54,11 @@ public interface UserBehaviorService extends IService<UserBehavior> {
      * 获取推荐图书
      */
     List<Map<String, Object>> getRecommendations(Long userId);
+
+    /**
+     * 批量获取图书推荐分数与权重贡献明细
+     */
+    List<Map<String, Object>> getBookScoreDetails(Long userId, List<Long> bookIds);
     
     /**
      * 获取用户行为统计

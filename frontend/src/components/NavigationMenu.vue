@@ -98,6 +98,11 @@
           <el-icon><TrendCharts /></el-icon>
           <span>数据统计</span>
         </el-menu-item>
+
+        <el-menu-item @click="navigateTo('/admin/recommendation-analytics')">
+          <el-icon><DataAnalysis /></el-icon>
+          <span>推荐分析</span>
+        </el-menu-item>
       </template>
 
       <!-- 非管理员用户菜单 -->
@@ -202,7 +207,7 @@ import { useUserStore } from '@/store/user'
 import { 
   House, Reading, Star, User, ShoppingCart, 
   EditPen, UserFilled, Setting, ChatDotRound, 
-  TrendCharts, Key, Plus, Collection
+  TrendCharts, Key, Plus, Collection, DataAnalysis
 } from '@element-plus/icons-vue'
 
 const router = useRouter()

@@ -7,10 +7,9 @@ import com.books.service.UserBehaviorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/user-behavior")
@@ -102,19 +101,12 @@ public class UserBehaviorController {
     @GetMapping("/book-recommendations")
     public Result<List<Map<String, Object>>> getBookRecommendations(@RequestParam Long userId) {
         List<Map<String, Object>> recommendations = userBehaviorService.getRecommendations(userId);
-        
-        // 转换为包含图书信息的推荐结果
-        List<Map<String, Object>> bookRecommendations = new ArrayList<>();
-        for (Map<String, Object> rec : recommendations) {
-            Map<String, Object> bookRec = new HashMap<>();
-            bookRec.put("bookId", rec.get("bookId"));
-            bookRec.put("reason", rec.get("reason"));
-            bookRec.put("score", rec.get("score"));
-            // 这里可以添加更多图书信息，比如书名、作者等
-            bookRecommendations.add(bookRec);
-        }
-        
-        return Result.success(recommendations);
+
+        List<Map<String, Object>> top4 = recommendations.stream()
+                .limit(4)
+                .collect(Collectors.toList());
+
+        return Result.success(top4);
     }
 
     @GetMapping("/stats")

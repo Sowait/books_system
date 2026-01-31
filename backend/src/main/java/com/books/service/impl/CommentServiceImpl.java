@@ -8,6 +8,7 @@ import com.books.entity.User;
 import com.books.entity.Book;
 import com.books.mapper.CommentMapper;
 import com.books.service.CommentService;
+import com.books.service.RecoAnalyticsService;
 import com.books.service.UserService;
 import com.books.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,9 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
     
     @Autowired
     private BookService bookService;
+
+    @Autowired
+    private RecoAnalyticsService recoAnalyticsService;
 
     @Override
     public Page<Comment> getCommentList(Long bookId, Integer current, Integer size) {
@@ -50,8 +54,15 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
             comment.setLikeCount(0);
         }
         comment.setCreatedAt(LocalDateTime.now());
-        
-        return save(comment);
+
+        boolean success = save(comment);
+        if (success) {
+            try {
+                recoAnalyticsService.recordComment(comment);
+            } catch (Exception ignored) {
+            }
+        }
+        return success;
     }
 
     @Override

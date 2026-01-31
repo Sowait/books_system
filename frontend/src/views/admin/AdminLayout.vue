@@ -37,6 +37,10 @@
             <el-icon><TrendCharts /></el-icon>
             <span>数据统计</span>
           </el-menu-item>
+          <el-menu-item index="/admin/recommendation-analytics">
+            <el-icon><TrendCharts /></el-icon>
+            <span>推荐分析</span>
+          </el-menu-item>
           <el-menu-item index="/home">
             <el-icon><House /></el-icon>
             <span>返回首页</span>
@@ -107,7 +111,8 @@ const getCurrentPageTitle = () => {
     '/admin/recommendations': '书单管理',
     '/admin/comments': '评论管理',
     '/admin/orders': '订单管理',
-    '/statistics': '数据统计'
+    '/statistics': '数据统计',
+    '/admin/recommendation-analytics': '推荐分析'
   }
   return titleMap[routePath] || '管理后台'
 }

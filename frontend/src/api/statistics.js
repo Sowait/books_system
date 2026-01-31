@@ -130,6 +130,45 @@ export function getRecommendationStatistics() {
   })
 }
 
+export function getRecoWeights() {
+  return request({
+    url: '/statistics/reco/weights',
+    method: 'get'
+  })
+}
+
+export function getRecoOverview(userId, startDate, endDate) {
+  return request({
+    url: '/statistics/reco/overview',
+    method: 'get',
+    params: { userId, startDate, endDate }
+  })
+}
+
+export function getRecoTopKeywords(userId, startDate, endDate, limit) {
+  return request({
+    url: '/statistics/reco/top-keywords',
+    method: 'get',
+    params: { userId, startDate, endDate, limit }
+  })
+}
+
+export function getRecoSentimentTop(userId, startDate, endDate, limit) {
+  return request({
+    url: '/statistics/reco/sentiment-top',
+    method: 'get',
+    params: { userId, startDate, endDate, limit }
+  })
+}
+
+export function getRecoBookStats(userId, startDate, endDate, limit) {
+  return request({
+    url: '/statistics/reco/book-stats',
+    method: 'get',
+    params: { userId, startDate, endDate, limit }
+  })
+}
+
 // 导出统计数据
 export function exportStatistics(type, startDate, endDate) {
   return request({

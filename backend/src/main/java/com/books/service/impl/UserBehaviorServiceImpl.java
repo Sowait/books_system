@@ -5,10 +5,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.books.common.PageResult;
 import com.books.entity.Book;
+import com.books.entity.User;
 import com.books.entity.UserBehavior;
 import com.books.mapper.BookMapper;
+import com.books.mapper.UserMapper;
 import com.books.mapper.UserBehaviorMapper;
+import com.books.service.RecoAnalyticsService;
 import com.books.service.UserBehaviorService;
+import com.books.util.AgeRangeUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -23,6 +27,15 @@ public class UserBehaviorServiceImpl extends ServiceImpl<UserBehaviorMapper, Use
 
     @Autowired
     private BookMapper bookMapper;
+
+    @Autowired
+    private UserBehaviorMapper userBehaviorMapper;
+
+    @Autowired
+    private RecoAnalyticsService recoAnalyticsService;
+
+    @Autowired
+    private UserMapper userMapper;
 
     @Override
     public boolean recordBehavior(UserBehavior behavior) {
@@ -43,11 +56,25 @@ public class UserBehaviorServiceImpl extends ServiceImpl<UserBehaviorMapper, Use
                 existingBehavior.setDuration(behavior.getDuration());
             }
             existingBehavior.setCreatedAt(LocalDateTime.now());
-            return updateById(existingBehavior);
+            boolean updated = updateById(existingBehavior);
+            if (updated) {
+                try {
+                    recoAnalyticsService.recordBookBehavior(existingBehavior.getUserId(), existingBehavior.getBookId(), existingBehavior.getBehaviorType());
+                } catch (Exception ignored) {
+                }
+            }
+            return updated;
         } else {
             // 如果不存在，新增记录
             behavior.setCreatedAt(LocalDateTime.now());
-            return save(behavior);
+            boolean saved = save(behavior);
+            if (saved) {
+                try {
+                    recoAnalyticsService.recordBookBehavior(behavior.getUserId(), behavior.getBookId(), behavior.getBehaviorType());
+                } catch (Exception ignored) {
+                }
+            }
+            return saved;
         }
     }
 
@@ -185,8 +212,15 @@ public class UserBehaviorServiceImpl extends ServiceImpl<UserBehaviorMapper, Use
         favorite.setBookId(bookId);
         favorite.setBehaviorType("COLLECT");
         favorite.setCreatedAt(LocalDateTime.now());
-        
-        return save(favorite);
+
+        boolean saved = save(favorite);
+        if (saved) {
+            try {
+                recoAnalyticsService.recordBookBehavior(userId, bookId, "COLLECT");
+            } catch (Exception ignored) {
+            }
+        }
+        return saved;
     }
 
     @Override
@@ -219,9 +253,37 @@ public class UserBehaviorServiceImpl extends ServiceImpl<UserBehaviorMapper, Use
         QueryWrapper<UserBehavior> userWrapper = new QueryWrapper<>();
         userWrapper.eq("user_id", userId);
         List<UserBehavior> userBehaviors = list(userWrapper);
+
+        String userAgeRange = null;
+        if (userId != null) {
+            User user = userMapper.selectById(userId);
+            if (user != null) {
+                userAgeRange = user.getAgeRange();
+            }
+        }
         
         if (CollectionUtils.isEmpty(userBehaviors)) {
-            return getHotBooksWithDetails(20);
+            List<Map<String, Object>> hotBooks = getHotBooksWithDetails(20);
+            if (StringUtils.hasText(userAgeRange)) {
+                for (Map<String, Object> item : hotBooks) {
+                    if (item == null) continue;
+                    Object bookIdObj = item.get("bookId");
+                    if (!(bookIdObj instanceof Number)) continue;
+                    Long bookId = ((Number) bookIdObj).longValue();
+                    if (bookId == null) continue;
+                    Book book = bookMapper.selectById(bookId);
+                    if (book == null) continue;
+                    double origin = item.get("score") instanceof Number ? ((Number) item.get("score")).doubleValue() : 0.0;
+                    double ageScore = AgeRangeUtils.matchScore(userAgeRange, book.getAgeRange());
+                    item.put("score", 0.65 * origin + 0.35 * ageScore);
+                }
+            }
+            hotBooks.sort((a, b) -> {
+                double sa = a.get("score") instanceof Number ? ((Number) a.get("score")).doubleValue() : 0.0;
+                double sb = b.get("score") instanceof Number ? ((Number) b.get("score")).doubleValue() : 0.0;
+                return Double.compare(sb, sa);
+            });
+            return hotBooks;
         }
         
         // 实现协同过滤推荐
@@ -258,7 +320,7 @@ public class UserBehaviorServiceImpl extends ServiceImpl<UserBehaviorMapper, Use
                 recommendation.put("coverImage", book.getCoverImage());
                 recommendation.put("price", book.getPrice());
                 recommendation.put("reason", getRecommendationReason(userId, bookId, userBehaviors));
-                recommendation.put("score", calculateRecommendationScore(userId, bookId, userBehaviors));
+                recommendation.put("score", calculateRecommendationScore(userId, book, userBehaviors, userAgeRange));
                 recommendations.add(recommendation);
                 count++;
             }
@@ -279,8 +341,92 @@ public class UserBehaviorServiceImpl extends ServiceImpl<UserBehaviorMapper, Use
                 }
             }
         }
+
+        recommendations.sort((a, b) -> {
+            double sa = a.get("score") instanceof Number ? ((Number) a.get("score")).doubleValue() : 0.0;
+            double sb = b.get("score") instanceof Number ? ((Number) b.get("score")).doubleValue() : 0.0;
+            return Double.compare(sb, sa);
+        });
         
         return recommendations;
+    }
+
+    @Override
+    public List<Map<String, Object>> getBookScoreDetails(Long userId, List<Long> bookIds) {
+        if (userId == null || CollectionUtils.isEmpty(bookIds)) return new ArrayList<>();
+
+        QueryWrapper<UserBehavior> userWrapper = new QueryWrapper<>();
+        userWrapper.eq("user_id", userId);
+        List<UserBehavior> userBehaviors = list(userWrapper);
+
+        String userAgeRange = null;
+        User user = userMapper.selectById(userId);
+        if (user != null) {
+            userAgeRange = user.getAgeRange();
+        }
+
+        Set<Long> preferredCategories = getPreferredCategories(userBehaviors);
+        Set<String> preferredAuthors = getPreferredAuthors(userBehaviors);
+        List<Map<String, Object>> topKeywords = recoAnalyticsService.getTopKeywords(userId, 30, 5);
+
+        double wSearch = recoAnalyticsService.getWeight("SEARCH");
+        double wView = recoAnalyticsService.getWeight("VIEW");
+        double wCollect = recoAnalyticsService.getWeight("COLLECT");
+        double wPurchase = recoAnalyticsService.getWeight("PURCHASE");
+        double wComment = recoAnalyticsService.getWeight("COMMENT");
+        double wRecommender = recoAnalyticsService.getWeight("RECOMMENDER");
+        double wAge = recoAnalyticsService.getWeight("AGE");
+
+        double sumW = wSearch + wView + wCollect + wPurchase + wComment + wRecommender + wAge;
+        if (sumW <= 0.0) sumW = 1.0;
+
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Long bookId : bookIds) {
+            if (bookId == null) continue;
+            Book book = bookMapper.selectById(bookId);
+            if (book == null) continue;
+
+            double subSearch = calculateSearchMatchSubScore(topKeywords, book);
+            double subView = calculateContentSubScore(book, preferredCategories, preferredAuthors);
+            double subCollect = recoAnalyticsService.getBookCollectSubScore(bookId, 30);
+            double subPurchase = recoAnalyticsService.getBookPurchaseSubScore(bookId, 30);
+            double subComment = recoAnalyticsService.getBookCommentSubScore(bookId, 30);
+            double subRecommender = recoAnalyticsService.getBookRecommenderSubScore(bookId);
+            double subAge = AgeRangeUtils.matchScore(userAgeRange, book.getAgeRange());
+
+            double weightedSum = wSearch * subSearch +
+                    wView * subView +
+                    wCollect * subCollect +
+                    wPurchase * subPurchase +
+                    wComment * subComment +
+                    wRecommender * subRecommender +
+                    wAge * subAge;
+
+            double score = weightedSum / sumW;
+            if (score > 1.0) score = 1.0;
+            if (score < 0.0) score = 0.0;
+
+            List<Map<String, Object>> contributions = new ArrayList<>();
+            contributions.add(buildContributionRow("SEARCH", wSearch, subSearch, sumW));
+            contributions.add(buildContributionRow("VIEW", wView, subView, sumW));
+            contributions.add(buildContributionRow("COLLECT", wCollect, subCollect, sumW));
+            contributions.add(buildContributionRow("PURCHASE", wPurchase, subPurchase, sumW));
+            contributions.add(buildContributionRow("COMMENT", wComment, subComment, sumW));
+            contributions.add(buildContributionRow("RECOMMENDER", wRecommender, subRecommender, sumW));
+            contributions.add(buildContributionRow("AGE", wAge, subAge, sumW));
+            contributions.sort((a, b) -> Double.compare(
+                    b.get("contribution") instanceof Number ? ((Number) b.get("contribution")).doubleValue() : 0.0,
+                    a.get("contribution") instanceof Number ? ((Number) a.get("contribution")).doubleValue() : 0.0
+            ));
+
+            Map<String, Object> row = new HashMap<>();
+            row.put("bookId", bookId);
+            row.put("score", score);
+            row.put("contributions", contributions);
+            results.add(row);
+        }
+
+        return results;
     }
 
     @Override
@@ -451,6 +597,11 @@ public class UserBehaviorServiceImpl extends ServiceImpl<UserBehaviorMapper, Use
                 ));
         
         analysis.put("dailyStats", dailyStats);
+
+        try {
+            analysis.put("topKeywords", recoAnalyticsService.getTopKeywords(userId, 30, 10));
+        } catch (Exception ignored) {
+        }
         
         return analysis;
     }
@@ -750,10 +901,132 @@ public class UserBehaviorServiceImpl extends ServiceImpl<UserBehaviorMapper, Use
     /**
      * 计算推荐分数
      */
-    private double calculateRecommendationScore(Long userId, Long bookId, List<UserBehavior> userBehaviors) {
-        // 简化实现，返回固定分数
-        // 实际应该基于多种因素计算推荐分数
-        return Math.random() * 0.5 + 0.5; // 返回0.5-1.0之间的分数
+    private double calculateRecommendationScore(Long userId, Book book, List<UserBehavior> userBehaviors, String userAgeRange) {
+        if (userId == null || book == null || book.getId() == null) return 0.0;
+        Long bookId = book.getId();
+
+        double wSearch = recoAnalyticsService.getWeight("SEARCH");
+        double wView = recoAnalyticsService.getWeight("VIEW");
+        double wCollect = recoAnalyticsService.getWeight("COLLECT");
+        double wPurchase = recoAnalyticsService.getWeight("PURCHASE");
+        double wComment = recoAnalyticsService.getWeight("COMMENT");
+        double wRecommender = recoAnalyticsService.getWeight("RECOMMENDER");
+        double wAge = recoAnalyticsService.getWeight("AGE");
+
+        double subSearch = calculateSearchMatchSubScore(userId, book);
+        double subView = calculateContentSubScore(book, userBehaviors);
+        double subCollect = recoAnalyticsService.getBookCollectSubScore(bookId, 30);
+        double subPurchase = recoAnalyticsService.getBookPurchaseSubScore(bookId, 30);
+        double subComment = recoAnalyticsService.getBookCommentSubScore(bookId, 30);
+        double subRecommender = recoAnalyticsService.getBookRecommenderSubScore(bookId);
+        double subAge = AgeRangeUtils.matchScore(userAgeRange, book.getAgeRange());
+
+        double sumW = wSearch + wView + wCollect + wPurchase + wComment + wRecommender + wAge;
+        double weightedSum = wSearch * subSearch +
+                wView * subView +
+                wCollect * subCollect +
+                wPurchase * subPurchase +
+                wComment * subComment +
+                wRecommender * subRecommender +
+                wAge * subAge;
+
+        double score = sumW > 0.0 ? (weightedSum / sumW) : weightedSum;
+        if (score > 1.0) score = 1.0;
+        if (score < 0.0) score = 0.0;
+        return score;
+    }
+
+    private double calculateContentSubScore(Book book, List<UserBehavior> userBehaviors) {
+        if (book == null || CollectionUtils.isEmpty(userBehaviors)) return 0.0;
+        Set<Long> preferredCategories = getPreferredCategories(userBehaviors);
+        Set<String> preferredAuthors = getPreferredAuthors(userBehaviors);
+
+        double categoryMatch = (book.getCategoryId() != null && preferredCategories.contains(book.getCategoryId())) ? 1.0 : 0.0;
+
+        double authorMatch = 0.0;
+        if (StringUtils.hasText(book.getAuthor()) && preferredAuthors != null && !preferredAuthors.isEmpty()) {
+            for (String a : preferredAuthors) {
+                if (StringUtils.hasText(a) && book.getAuthor().contains(a)) {
+                    authorMatch = 1.0;
+                    break;
+                }
+            }
+        }
+
+        return 0.6 * categoryMatch + 0.4 * authorMatch;
+    }
+
+    private double calculateContentSubScore(Book book, Set<Long> preferredCategories, Set<String> preferredAuthors) {
+        if (book == null) return 0.0;
+        double categoryMatch = (book.getCategoryId() != null && preferredCategories != null && preferredCategories.contains(book.getCategoryId())) ? 1.0 : 0.0;
+
+        double authorMatch = 0.0;
+        if (StringUtils.hasText(book.getAuthor()) && preferredAuthors != null && !preferredAuthors.isEmpty()) {
+            for (String a : preferredAuthors) {
+                if (StringUtils.hasText(a) && book.getAuthor().contains(a)) {
+                    authorMatch = 1.0;
+                    break;
+                }
+            }
+        }
+
+        return 0.6 * categoryMatch + 0.4 * authorMatch;
+    }
+
+    private double calculateSearchMatchSubScore(Long userId, Book book) {
+        if (userId == null || book == null) return 0.0;
+        List<Map<String, Object>> topKeywords = recoAnalyticsService.getTopKeywords(userId, 30, 5);
+        return calculateSearchMatchSubScore(topKeywords, book);
+    }
+
+    private double calculateSearchMatchSubScore(List<Map<String, Object>> topKeywords, Book book) {
+        if (book == null) return 0.0;
+        if (CollectionUtils.isEmpty(topKeywords)) return 0.0;
+
+        String title = book.getTitle() != null ? book.getTitle() : "";
+        String author = book.getAuthor() != null ? book.getAuthor() : "";
+        String description = book.getDescription() != null ? book.getDescription() : "";
+
+        double total = 0.0;
+        double hit = 0.0;
+
+        for (Map<String, Object> item : topKeywords) {
+            if (item == null) continue;
+            Object keywordObj = item.get("keyword");
+            Object keywordTypeObj = item.get("keywordType");
+            Object cntObj = item.get("cnt");
+            if (!(keywordObj instanceof String)) continue;
+            String keyword = ((String) keywordObj).trim();
+            if (keyword.length() < 2) continue;
+
+            String keywordType = keywordTypeObj != null ? keywordTypeObj.toString() : "";
+            if (!"SEARCH".equals(keywordType) && !"COMMENT".equals(keywordType)) continue;
+
+            double weight = 1.0;
+            if (cntObj instanceof Number) {
+                weight = Math.log1p(((Number) cntObj).doubleValue());
+            }
+
+            total += weight;
+            if (title.contains(keyword) || author.contains(keyword) || description.contains(keyword)) {
+                hit += weight;
+            }
+        }
+
+        if (total <= 0.0) return 0.0;
+        double ratio = hit / total;
+        if (ratio > 1.0) ratio = 1.0;
+        if (ratio < 0.0) ratio = 0.0;
+        return ratio;
+    }
+
+    private Map<String, Object> buildContributionRow(String signal, double weight, double subScore, double sumW) {
+        Map<String, Object> row = new HashMap<>();
+        row.put("signal", signal);
+        row.put("weight", weight);
+        row.put("subScore", subScore);
+        row.put("contribution", sumW > 0.0 ? (weight * subScore / sumW) : 0.0);
+        return row;
     }
 
 }
